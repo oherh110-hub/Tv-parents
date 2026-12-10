@@ -163,7 +163,8 @@
    "tts": "מַיִם",
    "emoji": "💧",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "water"
   },
   {
    "id": "milk",
@@ -172,7 +173,8 @@
    "tts": "חָלָב",
    "emoji": "🥛",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "milk"
   },
   {
    "id": "bread",
@@ -181,7 +183,8 @@
    "tts": "לֶחֶם",
    "emoji": "🍞",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "bread"
   },
   {
    "id": "apple",
@@ -190,7 +193,8 @@
    "tts": "תַּפּוּחַ",
    "emoji": "🍎",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "apple"
   },
   {
    "id": "banana",
@@ -199,7 +203,8 @@
    "tts": "בָּנָנָה",
    "emoji": "🍌",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "banana"
   },
   {
    "id": "grapes",
@@ -208,7 +213,8 @@
    "tts": "עֲנָבִים",
    "emoji": "🍇",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "grapes"
   },
   {
    "id": "strawberry",
@@ -217,7 +223,8 @@
    "tts": "תּוּת",
    "emoji": "🍓",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "strawberry"
   },
   {
    "id": "carrot",
@@ -226,7 +233,8 @@
    "tts": "גֶּזֶר",
    "emoji": "🥕",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "carrot"
   },
   {
    "id": "egg",
@@ -235,7 +243,8 @@
    "tts": "בֵּיצָה",
    "emoji": "🥚",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "egg"
   },
   {
    "id": "cheese",
@@ -244,7 +253,8 @@
    "tts": "גְּבִינָה",
    "emoji": "🧀",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "cheese"
   },
   {
    "id": "cake",
@@ -253,7 +263,8 @@
    "tts": "עוּגָה",
    "emoji": "🍰",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "cake"
   },
   {
    "id": "icecream",
@@ -262,7 +273,8 @@
    "tts": "גְּלִידָה",
    "emoji": "🍦",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "icecream"
   },
   {
    "id": "pizza",
@@ -271,7 +283,8 @@
    "tts": "פִּיצָה",
    "emoji": "🍕",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "pizza"
   },
   {
    "id": "cookie",
@@ -280,7 +293,8 @@
    "tts": "עוּגִיָּה",
    "emoji": "🍪",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "cookie"
   },
   {
    "id": "corn",
@@ -289,7 +303,8 @@
    "tts": "תִּירָס",
    "emoji": "🌽",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "corn"
   },
   {
    "id": "watermelon",
@@ -298,7 +313,8 @@
    "tts": "אֲבַטִּיחַ",
    "emoji": "🍉",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "watermelon"
   },
   {
    "id": "chocolate",
@@ -307,7 +323,8 @@
    "tts": "שׁוֹקוֹלָד",
    "emoji": "🍫",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "chocolate"
   },
   {
    "id": "dog",
@@ -316,7 +333,8 @@
    "tts": "כֶּלֶב",
    "emoji": "🐶",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "dog"
   },
   {
    "id": "cat",
@@ -325,7 +343,8 @@
    "tts": "חָתוּל",
    "emoji": "🐱",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "cat"
   },
   {
    "id": "cow",
@@ -334,7 +353,8 @@
    "tts": "פָּרָה",
    "emoji": "🐮",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "cow"
   },
   {
    "id": "horse",
@@ -343,7 +363,8 @@
    "tts": "סוּס",
    "emoji": "🐴",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "horse"
   },
   {
    "id": "rooster",
@@ -352,7 +373,8 @@
    "tts": "תַּרְנְגוֹל",
    "emoji": "🐓",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "rooster"
   },
   {
    "id": "bird",
@@ -361,7 +383,8 @@
    "tts": "צִפּוֹר",
    "emoji": "🐦",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "bird"
   },
   {
    "id": "fish",
@@ -370,7 +393,8 @@
    "tts": "דָּג",
    "emoji": "🐟",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "fish"
   },
   {
    "id": "elephant",
@@ -379,7 +403,8 @@
    "tts": "פִּיל",
    "emoji": "🐘",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "elephant"
   },
   {
    "id": "lion",
@@ -388,7 +413,8 @@
    "tts": "אַרְיֵה",
    "emoji": "🦁",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "lion"
   },
   {
    "id": "monkey",
@@ -397,7 +423,8 @@
    "tts": "קוֹף",
    "emoji": "🐒",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "monkey"
   },
   {
    "id": "rabbit",
@@ -406,7 +433,8 @@
    "tts": "אַרְנָב",
    "emoji": "🐰",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "rabbit"
   },
   {
    "id": "frog",
@@ -415,7 +443,8 @@
    "tts": "צְפַרְדֵּעַ",
    "emoji": "🐸",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "frog"
   },
   {
    "id": "bear",
@@ -424,7 +453,8 @@
    "tts": "דּוֹב",
    "emoji": "🐻",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "bear"
   },
   {
    "id": "snake",
@@ -433,7 +463,8 @@
    "tts": "נָחָשׁ",
    "emoji": "🐍",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "snake"
   },
   {
    "id": "butterfly",
@@ -442,7 +473,8 @@
    "tts": "פַּרְפַּר",
    "emoji": "🦋",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "butterfly"
   },
   {
    "id": "giraffe",
@@ -451,7 +483,8 @@
    "tts": "גִ'ירָפָה",
    "emoji": "🦒",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "giraffe"
   },
   {
    "id": "zebra",
@@ -460,7 +493,8 @@
    "tts": "זֶבְּרָה",
    "emoji": "🦓",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "zebra"
   },
   {
    "id": "turtle",
@@ -469,7 +503,8 @@
    "tts": "צָב",
    "emoji": "🐢",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "turtle"
   },
   {
    "id": "duck",
@@ -478,7 +513,8 @@
    "tts": "בַּרְוָז",
    "emoji": "🦆",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "duck"
   },
   {
    "id": "sheep",
@@ -487,7 +523,8 @@
    "tts": "כִּבְשָׂה",
    "emoji": "🐑",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "sheep"
   },
   {
    "id": "red",
@@ -766,7 +803,8 @@
    "tts": "חוּלְצָה",
    "emoji": "👕",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "shirt"
   },
   {
    "id": "pants",
@@ -784,7 +822,8 @@
    "tts": "נַעֲלַיִם",
    "emoji": "👟",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "shoes"
   },
   {
    "id": "socks",
@@ -793,7 +832,8 @@
    "tts": "גַּרְבַּיִם",
    "emoji": "🧦",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "socks"
   },
   {
    "id": "hat",
@@ -802,7 +842,8 @@
    "tts": "כּוֹבַע",
    "emoji": "🧢",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "hat"
   },
   {
    "id": "dress",
@@ -829,7 +870,8 @@
    "tts": "מִשְׁקָפַיִם",
    "emoji": "👓",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "glasses"
   },
   {
    "id": "car",
@@ -838,7 +880,8 @@
    "tts": "מְכוֹנִית",
    "emoji": "🚗",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "car"
   },
   {
    "id": "bus",
@@ -847,7 +890,8 @@
    "tts": "אוֹטוֹבּוּס",
    "emoji": "🚌",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "bus"
   },
   {
    "id": "train",
@@ -856,7 +900,8 @@
    "tts": "רַכֶּבֶת",
    "emoji": "🚂",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "train"
   },
   {
    "id": "plane",
@@ -865,7 +910,8 @@
    "tts": "מָטוֹס",
    "emoji": "✈️",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "plane"
   },
   {
    "id": "bike",
@@ -874,7 +920,8 @@
    "tts": "אוֹפַנַּיִם",
    "emoji": "🚲",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "bike"
   },
   {
    "id": "truck",
@@ -883,7 +930,8 @@
    "tts": "מַשָּׂאִית",
    "emoji": "🚚",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "truck"
   },
   {
    "id": "ship",
@@ -892,7 +940,8 @@
    "tts": "אוֹנִיָּה",
    "emoji": "🚢",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "ship"
   },
   {
    "id": "helicopter",
@@ -901,7 +950,8 @@
    "tts": "מַסּוֹק",
    "emoji": "🚁",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "helicopter"
   },
   {
    "id": "tractor",
@@ -910,7 +960,8 @@
    "tts": "טְרַקְטוֹר",
    "emoji": "🚜",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "tractor"
   },
   {
    "id": "ambulance",
@@ -919,7 +970,8 @@
    "tts": "אַמְבּוּלַנְס",
    "emoji": "🚑",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "ambulance"
   },
   {
    "id": "motorcycle",
@@ -928,7 +980,8 @@
    "tts": "אוֹפַנּוֹעַ",
    "emoji": "🏍️",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "motorcycle"
   },
   {
    "id": "house",
@@ -937,7 +990,8 @@
    "tts": "בַּיִת",
    "emoji": "🏠",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "house"
   },
   {
    "id": "bed",
@@ -946,7 +1000,8 @@
    "tts": "מִיטָּה",
    "emoji": "🛏️",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "bed"
   },
   {
    "id": "chair",
@@ -955,7 +1010,8 @@
    "tts": "כִּסֵּא",
    "emoji": "🪑",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "chair"
   },
   {
    "id": "door",
@@ -964,7 +1020,8 @@
    "tts": "דֶּלֶת",
    "emoji": "🚪",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "door"
   },
   {
    "id": "cup",
@@ -973,7 +1030,8 @@
    "tts": "כּוֹס",
    "emoji": "🥤",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "cup"
   },
   {
    "id": "plate",
@@ -982,7 +1040,8 @@
    "tts": "צַלַּחַת",
    "emoji": "🍽️",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "plate"
   },
   {
    "id": "spoon",
@@ -991,7 +1050,8 @@
    "tts": "כַּפִּית",
    "emoji": "🥄",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "spoon"
   },
   {
    "id": "key",
@@ -1000,7 +1060,8 @@
    "tts": "מַפְתֵּחַ",
    "emoji": "🔑",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "key"
   },
   {
    "id": "book",
@@ -1009,7 +1070,8 @@
    "tts": "סֵפֶר",
    "emoji": "📖",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "book"
   },
   {
    "id": "ball",
@@ -1018,7 +1080,8 @@
    "tts": "כַּדּוּר",
    "emoji": "⚽",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "ball"
   },
   {
    "id": "teddy",
@@ -1027,7 +1090,8 @@
    "tts": "דּוּבִּי",
    "emoji": "🧸",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "teddy"
   },
   {
    "id": "bath",
@@ -1036,7 +1100,8 @@
    "tts": "אַמְבַּטְיָה",
    "emoji": "🛁",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "bath"
   },
   {
    "id": "toothbrush",
@@ -1045,7 +1110,8 @@
    "tts": "מִבְרֶשֶׁת שִׁנַּיִם",
    "emoji": "🪥",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "toothbrush"
   },
   {
    "id": "clock",
@@ -1054,7 +1120,8 @@
    "tts": "שָׁעוֹן",
    "emoji": "⏰",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "clock"
   },
   {
    "id": "tv",
@@ -1063,7 +1130,8 @@
    "tts": "טֵלֵוִיזְיָה",
    "emoji": "📺",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "tv"
   },
   {
    "id": "umbrella",
@@ -1072,7 +1140,8 @@
    "tts": "מִטְרִיָּה",
    "emoji": "☂️",
    "level": 2,
-   "kind": "word"
+   "kind": "word",
+   "img": "umbrella"
   },
   {
    "id": "sun",
@@ -1081,7 +1150,8 @@
    "tts": "שֶׁמֶשׁ",
    "emoji": "☀️",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "sun"
   },
   {
    "id": "moon",
@@ -1090,7 +1160,8 @@
    "tts": "יָרֵחַ",
    "emoji": "🌙",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "moon"
   },
   {
    "id": "star",
@@ -1108,7 +1179,8 @@
    "tts": "עָנָן",
    "emoji": "☁️",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "cloud"
   },
   {
    "id": "rain",
@@ -1117,7 +1189,8 @@
    "tts": "גֶּשֶׁם",
    "emoji": "🌧️",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "rain"
   },
   {
    "id": "flower",
@@ -1126,7 +1199,8 @@
    "tts": "פֶּרַח",
    "emoji": "🌸",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "flower"
   },
   {
    "id": "tree",
@@ -1135,7 +1209,8 @@
    "tts": "עֵץ",
    "emoji": "🌳",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "tree"
   },
   {
    "id": "rainbow",
@@ -1144,7 +1219,8 @@
    "tts": "קֶשֶׁת",
    "emoji": "🌈",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "rainbow"
   },
   {
    "id": "sea",
@@ -1153,7 +1229,8 @@
    "tts": "יָם",
    "emoji": "🌊",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "sea"
   },
   {
    "id": "snow",
@@ -1162,7 +1239,8 @@
    "tts": "שֶׁלֶג",
    "emoji": "❄️",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "snow"
   },
   {
    "id": "happy",
@@ -1340,7 +1418,8 @@
    "level": 1,
    "kind": "sentence",
    "he_f": "אני רוצה מים",
-   "tts_f": "אֲנִי רוֹצָה מַיִם"
+   "tts_f": "אֲנִי רוֹצָה מַיִם",
+   "img": "water"
   },
   {
    "id": "s_hungry",
@@ -1362,7 +1441,8 @@
    "level": 1,
    "kind": "sentence",
    "he_f": "אני צמאה",
-   "tts_f": "אֲנִי צְמֵאָה"
+   "tts_f": "אֲנִי צְמֵאָה",
+   "img": "cup"
   },
   {
    "id": "s_tired",
@@ -1384,7 +1464,8 @@
    "level": 1,
    "kind": "sentence",
    "he_f": "אני רוצה לשחק",
-   "tts_f": "אֲנִי רוֹצָה לְשַׂחֵק"
+   "tts_f": "אֲנִי רוֹצָה לְשַׂחֵק",
+   "img": "teddy"
   },
   {
    "id": "s_toilet",
@@ -1553,7 +1634,8 @@
    "level": 1,
    "kind": "sentence",
    "he_f": "אני רוצה לישון",
-   "tts_f": "אֲנִי רוֹצָה לִישׁוֹן"
+   "tts_f": "אֲנִי רוֹצָה לִישׁוֹן",
+   "img": "bed"
   },
   {
    "id": "s_out",
@@ -1564,7 +1646,8 @@
    "level": 2,
    "kind": "sentence",
    "he_f": "אני רוצה לצאת החוצה",
-   "tts_f": "אֲנִי רוֹצָה לָצֵאת הַחוּצָה"
+   "tts_f": "אֲנִי רוֹצָה לָצֵאת הַחוּצָה",
+   "img": "tree"
   },
   {
    "id": "s_morning_ima",
@@ -1582,7 +1665,8 @@
    "tts": "הַכֶּלֶב אוֹמֵר הַב הַב",
    "emoji": "🐶",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "dog"
   },
   {
    "id": "snd_cat",
@@ -1591,7 +1675,8 @@
    "tts": "הֶחָתוּל אוֹמֵר מְיָאוּ",
    "emoji": "🐱",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "cat"
   },
   {
    "id": "snd_cow",
@@ -1600,7 +1685,8 @@
    "tts": "הַפָּרָה אוֹמֶרֶת מוּ",
    "emoji": "🐮",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "cow"
   },
   {
    "id": "snd_rooster",
@@ -1609,7 +1695,8 @@
    "tts": "הַתַּרְנְגוֹל אוֹמֵר קוּקוּרִיקוּ",
    "emoji": "🐓",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "rooster"
   },
   {
    "id": "snd_duck",
@@ -1618,7 +1705,8 @@
    "tts": "הַבַּרְוָז אוֹמֵר גָּא גָּא",
    "emoji": "🦆",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "duck"
   },
   {
    "id": "snd_sheep",
@@ -1627,7 +1715,8 @@
    "tts": "הַכִּבְשָׂה אוֹמֶרֶת מֶה",
    "emoji": "🐑",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "sheep"
   },
   {
    "id": "snd_lion",
@@ -1636,7 +1725,8 @@
    "tts": "הָאַרְיֵה שׁוֹאֵג",
    "emoji": "🦁",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "lion"
   },
   {
    "id": "snd_snake",
@@ -1645,7 +1735,8 @@
    "tts": "הַנָּחָשׁ זוֹחֵל",
    "emoji": "🐍",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "snake"
   },
   {
    "id": "t_train",
@@ -1654,7 +1745,8 @@
    "tts": "רַכֶּבֶת רָצָה מַהֵר",
    "emoji": "🚂",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "train"
   },
   {
    "id": "t_sun",
@@ -1663,7 +1755,8 @@
    "tts": "שֶׁמֶשׁ שׁוֹקַעַת",
    "emoji": "🌅",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "t_sun"
   },
   {
    "id": "t_saba",
@@ -1681,7 +1774,8 @@
    "tts": "צִפּוֹר צְהוּבָּה",
    "emoji": "🐤",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "t_bird"
   },
   {
    "id": "t_bread",
@@ -1690,7 +1784,8 @@
    "tts": "לֶחֶם לָבָן",
    "emoji": "🍞",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "bread"
   },
   {
    "id": "t_dog",
@@ -1699,7 +1794,8 @@
    "tts": "כֶּלֶב קָטָן",
    "emoji": "🐕",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "t_dog"
   },
   {
    "id": "t_cat",
@@ -1708,7 +1804,8 @@
    "tts": "חָתוּל חוּם",
    "emoji": "🐈",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "t_cat"
   },
   {
    "id": "t_ice",
@@ -1717,7 +1814,8 @@
    "tts": "גְּלִידָה גְּדוֹלָה",
    "emoji": "🍦",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "icecream"
   },
   {
    "id": "t_fly",
@@ -1726,7 +1824,8 @@
    "tts": "פַּרְפַּר עָף",
    "emoji": "🦋",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "butterfly"
   },
   {
    "id": "t_zebra",
@@ -1735,7 +1834,8 @@
    "tts": "זֶבְּרָה זְרִיזָה",
    "emoji": "🦓",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "zebra"
   },
   {
    "id": "t_doctor",
@@ -1753,7 +1853,8 @@
    "tts": "סְפָּגֶטִי",
    "emoji": "🍝",
    "level": 1,
-   "kind": "word"
+   "kind": "word",
+   "img": "t_spaghetti"
   },
   {
    "id": "t_red_ball",
@@ -1762,7 +1863,8 @@
    "tts": "כַּדּוּר אָדוֹם",
    "emoji": "🔴",
    "level": 1,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "t_red_ball"
   },
   {
    "id": "t_shoes",
@@ -1771,7 +1873,8 @@
    "tts": "שְׁתֵּי נַעֲלַיִם",
    "emoji": "👟",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "t_shoes"
   },
   {
    "id": "t_rain",
@@ -1780,7 +1883,8 @@
    "tts": "רַד גֶּשֶׁם",
    "emoji": "🌧️",
    "level": 2,
-   "kind": "sentence"
+   "kind": "sentence",
+   "img": "rain"
   }
  ],
  "prompts": {
@@ -1804,5 +1908,432 @@
   "round_m": "סִיַּמְתָּ סִיבּוּב! אַתָּה אַלּוּף!",
   "round_f": "סִיַּמְתְּ סִיבּוּב! אַתְּ אַלּוּפָה!",
   "heart": "שָׁלַחְנוּ לֵב לְאַבָּא וּלְאִמָּא!"
+ },
+ "photo_credits": {
+  "ambulance": {
+   "artist": "Karol Szadkowski (AMZ Kutno)",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:AMBULANS_FIAT_DUCATO.jpg"
+  },
+  "apple": {
+   "artist": "Commonists",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Red_Delicious_Apple_2021.jpg"
+  },
+  "ball": {
+   "artist": "Speedrunz",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Soccer_ball_on_grass.jpg"
+  },
+  "banana": {
+   "artist": "Krzysztof Golik",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bananas_on_black_background_02.jpg"
+  },
+  "bath": {
+   "artist": "Basile Morin",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bathtub_of_Khan_Pool_Suite_in_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg"
+  },
+  "bear": {
+   "artist": "Charles J. Sharp",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Eurasian_brown_bear_(Ursus_arctos_arctos)_adult_female_head.jpg"
+  },
+  "bed": {
+   "artist": "Dietmar Rabich",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Heiligengrabe,_Kloster_Stift_zum_Heiligengrabe,_Abtei,_Appartement_im_Dormitorium_--_2017_--_7261-7.jpg"
+  },
+  "bike": {
+   "artist": "Jeroen Hoek",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fixed_bollard_bicycle_stand.jpg"
+  },
+  "bird": {
+   "artist": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:House_sparrow_male_in_Prospect_Park_(53532).jpg"
+  },
+  "book": {
+   "artist": "Ch. Maderthoner",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_Books_01.JPG"
+  },
+  "bread": {
+   "artist": "Dmitry Makeev",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Breads_of_Moskovskaya_Oblast._img_008.jpg"
+  },
+  "bus": {
+   "artist": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bus_801_Limoilou.jpg"
+  },
+  "butterfly": {
+   "artist": "Charles J. Sharp",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Peacock_butterfly_(Aglais_io)_2.jpg"
+  },
+  "cake": {
+   "artist": "Francesca Cesa Bianchi, Milano",
+   "license": "CC BY-SA 3.0 it",
+   "page": "https://commons.wikimedia.org/wiki/File:Italy_-_birthday_cake_with_candles_1.jpg"
+  },
+  "car": {
+   "artist": "Photograph taken by: Thomas Wolf (Der Wolf im Wald)\n\nRetouched by: LiveChocolate (Talk)",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Audi_e-tron_(Edit1).jpg"
+  },
+  "carrot": {
+   "artist": "domdomegg",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Carrots_at_Ljubljana_Central_Market.JPG"
+  },
+  "cat": {
+   "artist": "Von.grzanka",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg"
+  },
+  "chair": {
+   "artist": "James Dobson, photographer employed by National Trust",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hughenden_DisraeliSedanChair_January2024_NT_CCBYSA_open.jpg"
+  },
+  "cheese": {
+   "artist": "Ezarate",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Quesos-LaRural-00921.jpg"
+  },
+  "chocolate": {
+   "artist": "Evan-Amos",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Milky-Way-Simply-Caramel-Split.jpg"
+  },
+  "clock": {
+   "artist": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Red_Clock.jpg"
+  },
+  "cloud": {
+   "artist": "Dmitry Makeev",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cumulus_clouds_in_Russia._img_059.jpg"
+  },
+  "cookie": {
+   "artist": "Kritzolina",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Food_on_Mallorca_03.jpg"
+  },
+  "corn": {
+   "artist": "Satdeep Gill",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Boiled_corn_cob_in_Araku_Valley,_Andhra_Pradesh_03.jpg"
+  },
+  "cow": {
+   "artist": "Kim Hansen",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg"
+  },
+  "cup": {
+   "artist": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2023_Fili%C5%BCanka_(2).jpg"
+  },
+  "dog": {
+   "artist": "Jakub Hałun",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:20110425_German_Shepherd_Dog_8505.jpg"
+  },
+  "door": {
+   "artist": "Dietmar Rabich",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Funchal_(Madeira,_Portugal),_Rua_de_Santa_Maria_39_--_2025_--_0831.jpg"
+  },
+  "duck": {
+   "artist": "Acarpentier",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Male_mallard_duck_2.jpg"
+  },
+  "egg": {
+   "artist": "Evan-Amos",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg"
+  },
+  "elephant": {
+   "artist": "Charles J. Sharp",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:African_elephant_(Loxodonta_africana)_2.jpg"
+  },
+  "fish": {
+   "artist": "George Chernilevsky",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Carassius_wild_golden_fish_2013_G1.jpg"
+  },
+  "flower": {
+   "artist": "Dominicus Johannes Bergsma",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Helenium_%27El_Dorado%27._Bloeiwijze._18-07-2021._(d.j.b).jpg"
+  },
+  "frog": {
+   "artist": "LiquidGhoul",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Australia_green_tree_frog_(Litoria_caerulea)_crop.jpg"
+  },
+  "giraffe": {
+   "artist": "Axel Tschentscher",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Giraffe_2019-07-28.jpg"
+  },
+  "glasses": {
+   "artist": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2023_Okulary_korekcyjne.jpg"
+  },
+  "grapes": {
+   "artist": "Ermell",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pinot_Grigio-20201027-RM-114053.jpg"
+  },
+  "hat": {
+   "artist": "Original photograph by TexasRebelDerivative version by ReneeWrites",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Baseball_cap.png"
+  },
+  "helicopter": {
+   "artist": "Vyacheslav Argenberg",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tengboche,_Helicopter_in_flight,_Mountains_of_Nepal.jpg"
+  },
+  "horse": {
+   "artist": "Shadow Ayush",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Domestic_horse_at_Suryachaur_and_the_mountains_in_the_back1.jpg"
+  },
+  "house": {
+   "artist": "David Hawgood",
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Semi-detached_house,_Hanger_Vale_Garden_Estate_-_geograph.org.uk_-_1798231.jpg"
+  },
+  "icecream": {
+   "artist": "Ben Dominguez-Benner",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ice_cream_cone_-_superman_flavor.jpg"
+  },
+  "key": {
+   "artist": "D4m1en",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Vachette_Radial_NT_key.jpg"
+  },
+  "lion": {
+   "artist": "Giles Laurent",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:011_The_lion_king_Tryggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
+  },
+  "milk": {
+   "artist": "NIAID",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg"
+  },
+  "monkey": {
+   "artist": "unknown",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Green_monkey_(Chlorocebus_sabaeus)_juvenile_head.jpg"
+  },
+  "moon": {
+   "artist": "Paramanu Sarkar",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Harvest_Moon_in_Kolkata_September_2026_by_Paramanu_Sarkar.jpg"
+  },
+  "motorcycle": {
+   "artist": "mike lis",
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Motorcycle_parked_up_-_geograph.org.uk_-_658787.jpg"
+  },
+  "pizza": {
+   "artist": "Rjcastillo",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pizza_Tradici%C3%B3n_Napolitana.jpg"
+  },
+  "plane": {
+   "artist": "Sergey Kustov",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Aeroflot_Airbus_A330_Kustov.jpg"
+  },
+  "plate": {
+   "artist": "Stock Catalog",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Empty_table_setting_plate_fork_knife_(42585288225).jpg"
+  },
+  "rabbit": {
+   "artist": "Горбунова М.С.",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bunny_in_a_small_zoo.jpg"
+  },
+  "rain": {
+   "artist": "Frank Vincentz",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rain_drops_on_window_02_ies.jpg"
+  },
+  "rainbow": {
+   "artist": "Basile Morin",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Landscape_with_rainbow_and_the_Old_Bridge_over_the_Nam_Khan_river_in_Luang_Prabang_Laos.jpg"
+  },
+  "rooster": {
+   "artist": "Jakub Hałun",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kogut_na_ulicy_w_Chintown_w_Singapurze,_20240122_0853_2966.jpg"
+  },
+  "sea": {
+   "artist": "Radomianin",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Baltic_Sea_view_from_Schmiedeberg_hill_in_Rerik,_2025-06-23.jpg"
+  },
+  "sheep": {
+   "artist": "Jakub Hałun",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sheep_in_M%C3%BAla%C3%BEing_municipality,_Iceland,_20240717_1220_1995.jpg"
+  },
+  "ship": {
+   "artist": "Cephas",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Alphonse-Desjardins.jpg"
+  },
+  "shirt": {
+   "artist": "THOR",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ringflash_Tshirt_Blank_Template_(3214240974).jpg"
+  },
+  "shoes": {
+   "artist": "Jacek Halicki",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2023_Adidas_Yeezy_350_V2_EF2905_(1).jpg"
+  },
+  "snake": {
+   "artist": "Holger Krisp",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mamba_Dendroaspis_angusticeps.jpg"
+  },
+  "snow": {
+   "artist": "George Chernilevsky",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Forest_road_Slavne_2017_G8.jpg"
+  },
+  "socks": {
+   "artist": "Venemaa; Petseri rajoon, Põrste küla; valmistaja: Helü, Linda; fotograaf: Tuul, Toomas",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Villased_sokid,_STM_1998.jpg"
+  },
+  "spoon": {
+   "artist": "THOR",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:SpoonCollection.jpg"
+  },
+  "strawberry": {
+   "artist": "Ivar Leidus",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg"
+  },
+  "sun": {
+   "artist": "Matt R",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_sky_and_sun.png"
+  },
+  "t_bird": {
+   "artist": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Yellow_warbler_(82905).jpg"
+  },
+  "t_cat": {
+   "artist": "George Chernilevsky",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brown_tabby_cat_2021_G1.jpg"
+  },
+  "t_dog": {
+   "artist": "Richard Bartz, Munich aka Makro Freak",
+   "license": "CC BY-SA 2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Keeshond_Siberian_Husky_crossbreed_puppy.jpg"
+  },
+  "t_red_ball": {
+   "artist": "Marie-Lan Nguyen",
+   "license": "CC BY 2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Grace_match_junior_cricket_ball.jpg"
+  },
+  "t_shoes": {
+   "artist": "Reinhold Möller Ermell",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Moccasins_for_Baby-20250121-RM-161533.jpg"
+  },
+  "t_spaghetti": {
+   "artist": "Photograph by Mike Peel (www.mikepeel.net).",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:At_Sardinia_2024_048.jpg"
+  },
+  "t_sun": {
+   "artist": "Alvesgaspar",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sunset_2007-1.jpg"
+  },
+  "teddy": {
+   "artist": "Clément Bucco-Lechat",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ours_en_peluche_-_15.jpg"
+  },
+  "toothbrush": {
+   "artist": "Thegreenj",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Toothpasteonbrush.jpg"
+  },
+  "tractor": {
+   "artist": "Dominicus Johannes Bergsma",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Allis-Chalmers_tractor_1937.JPG"
+  },
+  "train": {
+   "artist": "Ganbaruby",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:EMU884_at_Tai%27an_(Sep_21,_2020).jpg"
+  },
+  "tree": {
+   "artist": "NPS",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:A_lone_spruce_tree_in_a_grassy_meadow_(8ac97ae4-0422-4f25-a250-d828e19a9d8d).JPG"
+  },
+  "truck": {
+   "artist": "George Chernilevsky",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:ZiL-130_truck_2013_G1.jpg"
+  },
+  "turtle": {
+   "artist": "Charles J. Sharp",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tunisian_tortoise_(Testudo_graeca_nabeulensis)_male_Cap_Bon_2.jpg"
+  },
+  "tv": {
+   "artist": "Love Krittaya",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:RFE06_Arcelik.jpg"
+  },
+  "umbrella": {
+   "artist": "W.carter",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Les_Parapluies_de_Viborg.jpg"
+  },
+  "water": {
+   "artist": "Femivaco",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman_filling_a_glass_water_bottle_at_a_kitchen_sink.jpg"
+  },
+  "watermelon": {
+   "artist": "John Phelan",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Slice_of_Watermelon_from_Wilson_Farm,_Lexington_MA.jpg"
+  },
+  "zebra": {
+   "artist": "Yathin S Krishnappa",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Equus_zebra_hartmannae_-_Etosha_2015.jpg"
+  }
  }
 }

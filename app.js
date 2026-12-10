@@ -1068,6 +1068,7 @@ VIEWS.family = () => {
       <div id="rc" class="hidden" style="direction:ltr;font-family:monospace;background:#F4EFFA;border-radius:14px;padding:12px;margin-top:10px;word-break:break-all;font-size:13px">${esc(token())}</div>
       <div class="row" style="margin-top:10px"><button class="btn secondary small grow" id="show">👁️ הצגה</button><button class="btn secondary small grow" id="cpy">📋 העתקה</button></div></div>
     <div class="section-title">ℹ️ על האפליקציה</div>
+    <div class="card tight"><div class="li click" id="credits"><div style="font-size:26px">📷</div><div class="grow"><div class="t">קרדיטים לתמונות</div><div class="s">התמונות במשחקים, מוויקישיתוף ברישיונות חופשיים</div></div><span class="muted">›</span></div></div>
     <div class="card small muted" style="line-height:1.7">${WEB() ? 'גרסת דפדפן' : 'גרסה ' + esc(boot.version)} · מסונכרן לענן<br>
       סרטונים מגיעים רק מהערוצים שאישרתם. הקלטות המיקרופון לא נשמרות ולא נשלחות.</div>
     <button class="btn danger" id="delf" style="margin-top:10px">מחיקת המשפחה כולה</button>`;
@@ -1076,6 +1077,16 @@ VIEWS.family = () => {
     catch (e) { toast(errText(e)); }
   };
   $('#addp').onclick = () => showCode('parent');
+  $('#credits').onclick = () => {
+    let cr = {};
+    try { if (!S.curriculum) S.curriculum = JSON.parse(A.curriculum()); cr = S.curriculum.photo_credits || {}; } catch (e) {}
+    const rows = Object.entries(cr).sort((a, b) => a[0].localeCompare(b[0]));
+    sheet(`<h3>📷 קרדיטים לתמונות</h3>
+      <div class="small muted" style="line-height:1.6;margin-bottom:8px">תודה לצלמים של ויקישיתוף (Wikimedia Commons). התמונות נחתכו לריבוע והוקטנו.</div>
+      <div style="max-height:60vh;overflow:auto;direction:ltr;text-align:left;font-size:13px;line-height:1.55">
+      ${rows.length ? rows.map(([k, c]) => `<div style="padding:6px 0;border-bottom:1px solid #eee"><b>${esc(k)}</b>: ${esc(c.artist || 'unknown')} · ${esc(c.license || '')}<br><span class="muted" style="word-break:break-all">${esc(c.page || '')}</span></div>`).join('') : '<div class="muted">אין תמונות</div>'}
+      </div>`);
+  };
   let acct = null;
   rpc('account_info', { p_token: token() }).then((i) => {
     acct = i;
