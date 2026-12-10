@@ -340,6 +340,7 @@ VIEWS.login = () => {
   };
   $('#go').onclick = submit;
   $('#pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  $$('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
 };
 
 function accountSheet(info) {
