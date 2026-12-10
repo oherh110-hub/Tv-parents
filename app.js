@@ -241,10 +241,9 @@ VIEWS.onboard = () => {
   app().innerHTML = `
     <div class="hero"><img src="mascot.png" alt=""><h2>ברוכים הבאים! 👋</h2>
       <p>בכמה צעדים קצרים מגדירים משפחה, מוסיפים ילדים ומחברים מכשירים.</p></div>
-    <button class="big-choice" data-go="create"><div class="e">👨‍👩‍👧</div><div><b>אני הורה, משפחה חדשה</b><span>יוצרים משפחה, קוד הורים ופרופיל לילד</span></div></button>
-    <button class="big-choice" data-go="joinParent"><div class="e">🔑</div><div><b>הצטרפות כהורה נוסף</b><span>יש לי קוד מההורה השני</span></div></button>
+    <button class="big-choice" data-go="joinParent"><div class="e">🔑</div><div><b>התחברות למשפחה קיימת</b><span>עם קוד מאפליקציית ההורים</span></div></button>
+    <button class="big-choice" data-go="create"><div class="e">👨‍👩‍👧</div><div><b>משפחה חדשה</b><span>יוצרים משפחה, קוד הורים ופרופיל לילד</span></div></button>
     ${WEB() ? '' : '<button class="big-choice" data-go="joinDevice"><div class="e">🧒</div><div><b>זה מכשיר של ילד</b><span>מחברים אותו למשפחה עם קוד מההורה</span></div></button>'}
-    <button class="btn secondary" data-go="restore" style="margin-top:6px">♻️ שחזור עם קוד שחזור</button>
     ${WEB() ? '<div class="small muted" style="text-align:center;margin-top:14px;line-height:1.6">מצב ילד עובד בטלפון אנדרואיד. מכאן מנהלים את המשפחה מרחוק.</div>' : ''}
     ${S.boot.fromKid ? '<button class="btn secondary" id="close">↩ חזרה לילד</button>' : ''}`;
   $$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
@@ -340,14 +339,17 @@ function askMic() {
 }
 
 // ---------- הצטרפות ----------
-function codeForm({ title, sub, withName, onCode }) {
+function codeForm({ title, sub, withName, onCode, help, restore }) {
   topbar({ title, sub, back: true });
   app().innerHTML = `<div class="card">
       <label class="f">קוד (8 ספרות)</label><input class="input code-input" id="code" inputmode="numeric" maxlength="9" placeholder="••••••••">
       ${withName ? '<label class="f">איך לקרוא לך?</label><input class="input" id="name" placeholder="למשל: אמא" maxlength="30">' : ''}
-      <div class="small muted" style="margin-top:10px;line-height:1.6">את הקוד יוצרים בטלפון של ההורה: מסך הבית ← ${withName ? '"המשפחה" ← "הוסף הורה"' : '"חבר מכשיר"'}. הקוד תקף ל-15 דקות.</div>
+      ${help ? '' : `<div class="small muted" style="margin-top:10px;line-height:1.6">את הקוד יוצרים בטלפון של ההורה: מסך הבית ← ${withName ? '"המשפחה" ← "הוסף הורה"' : '"חבר מכשיר"'}. הקוד תקף ל-15 דקות.</div>`}
       <div class="err" id="err"></div></div>
-    <button class="btn" id="go">חיבור</button>`;
+    <button class="btn" id="go">${help ? 'התחברות' : 'חיבור'}</button>
+    ${help ? `<div class="card" style="margin-top:14px"><b>איפה מוצאים את הקוד?</b>${help}</div>` : ''}
+    ${restore ? '<button class="btn secondary" id="torestore">♻️ יש לי קוד שחזור (מתחיל ב-p_)</button>' : ''}`;
+  if ($('#torestore')) $('#torestore').onclick = () => go('restore');
   $('#code').focus();
   $('#go').onclick = async () => {
     const code = $('#code').value.replace(/\D/g, '');
@@ -376,7 +378,11 @@ function codeForm({ title, sub, withName, onCode }) {
   };
 }
 VIEWS.joinParent = () => codeForm({
-  title: 'הצטרפות כהורה', withName: true,
+  title: 'התחברות', sub: 'למשפחה שכבר קיימת', withName: true, restore: true,
+  help: `<ol class="steps">
+    <li>בטלפון שבו נוצרה המשפחה פותחים את הסמל <b>"הורים"</b>.</li>
+    <li>לוחצים על <b>⚙️</b> (המשפחה) ואז על <b>"הוספת הורה"</b>.</li>
+    <li>מופיע קוד של 8 ספרות. מקלידים אותו כאן (הוא תקף ל-15 דקות).</li></ol>`,
   onCode: async (r) => {
     if (r.role === 'parent') { await refresh(true); replace('home'); toast('ברוכים הבאים למשפחה! 🎉'); }
     else replace('pickChild');
@@ -597,7 +603,7 @@ async function showCode(kind) {
   const pretty = r.code.slice(0, 4) + ' ' + r.code.slice(4);
   const steps = kind === 'device'
     ? ['במכשיר של הילד מתקינים את האפליקציה (אותו קובץ).', 'פותחים את הסמל "הורים" ובוחרים "זה מכשיר של ילד".', 'מקלידים את הקוד ובוחרים איזה ילד משתמש במכשיר.']
-    : ['בטלפון של ההורה השני מתקינים את האפליקציה.', 'פותחים את הסמל "הורים" ובוחרים "הצטרפות כהורה נוסף".', 'מקלידים את הקוד.'];
+    : ['באייפון: פותחים את הקישור oherh110-hub.github.io/Tv-parents. באנדרואיד: מתקינים את האפליקציה ופותחים את הסמל "הורים".', 'בוחרים "התחברות למשפחה קיימת".', 'מקלידים את הקוד.'];
   sheet(`<h3>${kind === 'device' ? '📱 חיבור מכשיר של ילד' : '👥 הוספת הורה'}</h3>
     <div class="code-big" id="code">${pretty}</div>
     <p class="center muted small" id="left"></p>
