@@ -752,7 +752,7 @@ function deviceSheet(id) {
 }
 
 // ---------- ילד ----------
-const TABS = [['activity', '📊 פעילות'], ['videos', '📺 סרטונים'], ['play', '🎮 משחקים ולימוד'], ['time', '⏰ זמן'], ['profile', '🙂 פרופיל']];
+const TABS = [['activity', '📊 פעילות'], ['videos', '📺 סרטונים'], ['play', '🎮 משחקים ולימוד'], ['look', '🖼️ רקע'], ['time', '⏰ זמן'], ['profile', '🙂 פרופיל']];
 VIEWS.child = ({ id }) => {
   const c = child(id);
   if (!c) { back(); return; }
@@ -764,6 +764,21 @@ VIEWS.child = ({ id }) => {
   TAB[tab](c, $('#tb'));
 };
 const TAB = {};
+
+// ----- רקע למסכים של הילד -----
+const BACKGROUNDS = [['sky', 'שמיים'], ['sea', 'ים'], ['forest', 'יער'], ['flowers', 'פרחים'], ['snow', 'שלג'], ['sunset', 'שקיעה'],
+  ['rainbow', 'קשת'], ['farm', 'חווה'], ['underwater', 'מתחת למים'], ['space', 'חלל'], ['drawn', 'מצויר']];
+const bgUrl = (name) => (WEB() ? 'bg/' : '../bg/') + name + '.jpg';
+TAB.look = (c, el) => {
+  const cur = (c.settings.theme || {}).bg || 'sky';
+  el.innerHTML = `
+    <div class="small muted" style="margin:2px 4px 12px;line-height:1.6">הרקע של המסכים של ${esc(c.name)}: מסך הבית, המשחקים והלימוד. אחרי הבחירה הוא מתחלף אצלו תוך כמה שניות.</div>
+    <div class="bggrid">${BACKGROUNDS.map(([k, l]) => `<button class="bgopt ${k === cur ? 'on' : ''}" data-bg="${k}">
+      ${k === 'drawn' ? '<div class="bgimg drawn"></div>' : `<div class="bgimg" style="background-image:url('${bgUrl(k)}')"></div>`}
+      <span>${k === cur ? '✓ ' : ''}${l}</span></button>`).join('')}</div>
+    <div class="small muted" style="margin:14px 4px;line-height:1.6">בקרוב: רקע מתמונה שלכם מהגלריה.</div>`;
+  $$('[data-bg]', el).forEach((b) => b.onclick = () => { setS(c, 'theme.bg', b.dataset.bg); TAB.look(c, el); toast('הרקע עודכן'); });
+};
 
 // ----- פעילות -----
 TAB.activity = (c, el) => {

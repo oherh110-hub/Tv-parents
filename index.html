@@ -195,6 +195,15 @@ label.f{display:block;font-weight:700;font-size:14px;color:var(--muted);margin:1
 .hscroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 .hscroll .chip-btn{flex:none}
 
+/* ---------- רקעים ---------- */
+.bggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bgopt{border:0;padding:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.bgopt .bgimg{aspect-ratio:9/16;border-radius:16px;background:#ddd center/cover no-repeat;box-shadow:0 2px 8px rgba(60,40,120,.12);border:4px solid transparent}
+.bgopt.on .bgimg{border-color:#7E57C2}
+.bgopt .bgimg.drawn{background:linear-gradient(#4FC3F7,#FFF4E0)}
+.bgopt span{display:block;font-size:13px;font-weight:700;margin-top:6px}
+.bgopt.on span{color:#7E57C2}
+
 /* ---------- דפדפן / אייפון ---------- */
 .top{padding-top:calc(14px + env(safe-area-inset-top))}
 body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
