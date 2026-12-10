@@ -241,7 +241,7 @@ VIEWS.onboard = () => {
   app().innerHTML = `
     <div class="hero"><img src="mascot.png" alt=""><h2>ברוכים הבאים! 👋</h2>
       <p>בכמה צעדים קצרים מגדירים משפחה, מוסיפים ילדים ומחברים מכשירים.</p></div>
-    <button class="big-choice" data-go="joinParent"><div class="e">🔑</div><div><b>התחברות למשפחה קיימת</b><span>עם קוד מאפליקציית ההורים</span></div></button>
+    <button class="big-choice" data-go="login"><div class="e">🔑</div><div><b>התחברות</b><span>עם שם משתמש וסיסמה</span></div></button>
     <button class="big-choice" data-go="create"><div class="e">👨‍👩‍👧</div><div><b>משפחה חדשה</b><span>יוצרים משפחה, קוד הורים ופרופיל לילד</span></div></button>
     ${WEB() ? '' : '<button class="big-choice" data-go="joinDevice"><div class="e">🧒</div><div><b>זה מכשיר של ילד</b><span>מחברים אותו למשפחה עם קוד מההורה</span></div></button>'}
     ${WEB() ? '<div class="small muted" style="text-align:center;margin-top:14px;line-height:1.6">מצב ילד עובד בטלפון אנדרואיד. מכאן מנהלים את המשפחה מרחוק.</div>' : ''}
@@ -259,6 +259,12 @@ VIEWS.create = () => {
       <label class="f">קוד הורים (4 עד 8 ספרות)</label><input class="input code-input" id="pin" inputmode="numeric" type="password" maxlength="8">
       <label class="f">שוב את הקוד</label><input class="input code-input" id="pin2" inputmode="numeric" type="password" maxlength="8">
       <div class="small muted" style="margin-top:10px;line-height:1.6">הקוד הזה פותח את מסך ההורים בכל המכשירים של המשפחה. הילד לא רואה אותו.</div>
+    </div>
+    <div class="card">
+      <b>👤 התחברות מטלפונים אחרים</b>
+      <div class="small muted" style="margin:4px 0 2px;line-height:1.6">שם משתמש וסיסמה כדי להיכנס לאותו חשבון מאייפון או מטלפון אחר. אפשר גם אחר כך.</div>
+      <label class="f">שם משתמש</label><input class="input" id="nu" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40">
+      <label class="f">סיסמה (לפחות 6 תווים)</label><input class="input" id="np" type="password" autocomplete="new-password" maxlength="100">
       <div class="err" id="err"></div>
     </div>
     <button class="btn" id="go">צור משפחה ✨</button>`;
@@ -267,6 +273,8 @@ VIEWS.create = () => {
     const err = $('#err');
     if (!/^\d{4,8}$/.test(pin)) return (err.textContent = 'הקוד צריך להיות 4 עד 8 ספרות');
     if (pin !== pin2) return (err.textContent = 'הקודים לא זהים');
+    const nu = $('#nu').value.trim(), np = $('#np').value;
+    if ((nu || np) && (nu.length < 2 || np.length < 6)) return (err.textContent = 'לשם משתמש צריך לפחות 2 תווים ולסיסמה לפחות 6 (או להשאיר את שניהם ריקים)');
     $('#go').disabled = true;
     $('#go').textContent = 'יוצר...';
     try {
@@ -278,6 +286,10 @@ VIEWS.create = () => {
       S.boot.deviceId = r.device_id;
       const h = JSON.parse(A.hashPin(pin));
       await rpc('set_family', { p_token: token(), p_name: null, p_pin_salt: h.salt, p_pin_hash: h.hash });
+      if (nu && np) {
+        const lr = await rpc('set_login', { p_token: token(), p_login: nu, p_password: np });
+        if (lr.error) toast(lr.error === 'login_taken' ? 'שם המשתמש תפוס. אפשר לבחור אחר ב-⚙️ המשפחה.' : 'שם המשתמש לא נשמר. אפשר להגדיר ב-⚙️ המשפחה.');
+      }
       replace('childForm', { first: true });
     } catch (e) {
       err.textContent = errText(e);
@@ -286,6 +298,81 @@ VIEWS.create = () => {
     }
   };
 };
+
+// ---------- התחברות עם שם משתמש וסיסמה ----------
+VIEWS.login = () => {
+  topbar({ title: 'התחברות', sub: 'לחשבון ההורה שלך', back: true });
+  app().innerHTML = `<div class="card">
+      <label class="f" style="margin-top:0">שם משתמש</label>
+      <input class="input" id="u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40">
+      <label class="f">סיסמה</label>
+      <input class="input" id="pw" type="password" autocomplete="current-password" maxlength="100">
+      <div class="err" id="err"></div>
+    </div>
+    <button class="btn" id="go">התחברות</button>
+    <div class="small muted" style="text-align:center;margin:16px 8px 8px;line-height:1.7">אין לך עדיין שם משתמש? בטלפון שכבר מחובר: ⚙️ המשפחה ← "👤 החשבון שלי".</div>
+    <button class="btn secondary" data-go="joinParent">🔢 התחברות עם קוד מהורה אחר</button>`;
+  const submit = async () => {
+    const u = $('#u').value.trim(), pw = $('#pw').value, err = $('#err');
+    if (!u || !pw) return (err.textContent = 'צריך שם משתמש וסיסמה');
+    $('#go').disabled = true; $('#go').textContent = 'מתחבר...'; err.textContent = '';
+    try {
+      const r = await rpc('login', { p_login: u, p_password: pw, p_label: WEB() ? 'דפדפן' : S.boot.deviceName });
+      if (r.error) {
+        err.textContent = r.error === 'too_many_attempts' ? 'יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.' : 'שם המשתמש או הסיסמה לא נכונים.';
+        $('#go').disabled = false; $('#go').textContent = 'התחברות';
+        return;
+      }
+      const reg = WEB() ? {} : await rpc('register_device', { p_token: r.parent_token, p_device_name: S.boot.deviceName });
+      const sess = Object.assign({ parent_token: r.parent_token, family_id: r.family_id }, reg);
+      A.saveSession(JSON.stringify(sess));
+      S.boot.parentToken = r.parent_token;
+      S.boot.deviceToken = reg.device_token || null;
+      S.boot.deviceId = reg.device_id || null;
+      await refresh(true);
+      if (!WEB()) { try { await call('syncNow'); } catch (e) {} }
+      replace('home');
+      toast('ברוך הבא, ' + (r.name || '') + ' 👋');
+    } catch (e) {
+      err.textContent = errText(e);
+      $('#go').disabled = false; $('#go').textContent = 'התחברות';
+    }
+  };
+  $('#go').onclick = submit;
+  $('#pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+};
+
+function accountSheet(info) {
+  sheet(`<h3>👤 החשבון שלי</h3>
+    <div class="small muted" style="line-height:1.6;margin-bottom:6px">עם שם משתמש וסיסמה אפשר להתחבר כ-${esc(info.name || 'הורה')} מכל טלפון, אייפון או מחשב.</div>
+    <label class="f">שם משתמש</label>
+    <input class="input" id="nu" value="${esc(info.login || '')}" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="למשל: ${esc(info.name || 'אבא')} ${esc((S.st?.family?.name || '').replace(/^משפחת\s*/, ''))}">
+    <label class="f">${info.has_password ? 'סיסמה חדשה' : 'סיסמה'} (לפחות 6 תווים)</label>
+    <input class="input" id="np" type="password" autocomplete="new-password" maxlength="100">
+    <label class="f">שוב את הסיסמה</label>
+    <input class="input" id="np2" type="password" autocomplete="new-password" maxlength="100">
+    <div class="err" id="aerr"></div>
+    <button class="btn" id="asave" style="margin-top:12px">שמירה</button>`, (el, close) => {
+    $('#asave').onclick = async () => {
+      const u = $('#nu').value.trim(), p1 = $('#np').value, p2 = $('#np2').value, err = $('#aerr');
+      if (u.length < 2) return (err.textContent = 'שם משתמש קצר מדי');
+      if (p1.length < 6) return (err.textContent = 'הסיסמה צריכה לפחות 6 תווים');
+      if (p1 !== p2) return (err.textContent = 'הסיסמאות לא זהות');
+      $('#asave').disabled = true;
+      try {
+        const r = await rpc('set_login', { p_token: token(), p_login: u, p_password: p1 });
+        if (r.error) {
+          err.textContent = r.error === 'login_taken' ? 'השם הזה כבר תפוס. נסו שם אחר (למשל עם שם המשפחה).' : r.error === 'short_password' ? 'הסיסמה צריכה לפחות 6 תווים' : 'שם משתמש לא תקין';
+          $('#asave').disabled = false;
+          return;
+        }
+        close();
+        toast('נשמר ✓ שם המשתמש: ' + r.login);
+        render();
+      } catch (e) { err.textContent = errText(e); $('#asave').disabled = false; }
+    };
+  });
+}
 
 // ---------- טופס ילד (הוספה) ----------
 VIEWS.childForm = ({ first }) => {
@@ -960,6 +1047,8 @@ VIEWS.family = () => {
     <div class="section-title">👥 הורים</div>
     <div class="card tight">${(st.parents || []).map((p) => `<div class="li"><div style="font-size:26px">🧑</div><div class="grow"><div class="t">${esc(p.name)}${p.id === st.me?.id ? ' <span class="badge">אני</span>' : ''}</div><div class="s">נראה ${ago(p.last_seen)}</div></div></div>`).join('')}</div>
     <button class="btn secondary" id="addp">＋ הוספת הורה</button>
+    <div class="section-title">👤 החשבון שלי</div>
+    <div class="card tight"><div class="li click" id="acct"><div style="font-size:26px">🔐</div><div class="grow"><div class="t">שם משתמש וסיסמה</div><div class="s" id="acct_s">בודק...</div></div><span class="muted">›</span></div></div>
     <div class="section-title">🔢 קוד הורים</div>
     <div class="card"><div class="row"><input class="input code-input grow" id="p1" type="password" inputmode="numeric" maxlength="8" placeholder="קוד חדש"></div>
       <div class="row" style="margin-top:10px"><input class="input code-input grow" id="p2" type="password" inputmode="numeric" maxlength="8" placeholder="שוב"></div>
@@ -986,6 +1075,12 @@ VIEWS.family = () => {
     catch (e) { toast(errText(e)); }
   };
   $('#addp').onclick = () => showCode('parent');
+  let acct = null;
+  rpc('account_info', { p_token: token() }).then((i) => {
+    acct = i;
+    if ($('#acct_s')) $('#acct_s').textContent = i.login ? 'שם משתמש: ' + i.login : 'לא הוגדר. הגדירו כדי להתחבר מטלפון אחר';
+  }).catch(() => { if ($('#acct_s')) $('#acct_s').textContent = 'לחצו להגדרה'; });
+  $('#acct').onclick = () => accountSheet(acct || { name: S.st?.me?.name });
   $('#sp').onclick = async () => {
     const a = $('#p1').value, b = $('#p2').value;
     if (!/^\d{4,8}$/.test(a)) return toast('4 עד 8 ספרות');
@@ -999,6 +1094,7 @@ VIEWS.family = () => {
   if ($('#sec')) $('#sec').onclick = () => A.openSecurity();
   if ($('#logout')) $('#logout').onclick = async () => {
     if (!(await confirmBox('להתנתק בדפדפן הזה?', 'המשפחה נשארת כמו שהיא. כדי לחזור תצטרכו קוד הורה חדש או את קוד השחזור.', 'התנתקות', true))) return;
+    try { await rpc('logout', { p_token: token() }); } catch (e) {}
     A.disconnect(); S.boot.parentToken = null; S.st = null; replace('onboard');
   };
   if ($('#apps')) $('#apps').onclick = () => go('apps');
