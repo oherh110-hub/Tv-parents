@@ -817,6 +817,26 @@ TAB.activity = (c, el) => {
     <button class="btn secondary" id="more" style="margin-top:8px">🔄 רענון</button>`;
   $('#more', el).onclick = () => { delete S.act[c.id]; render(); };
 };
+// טיפים מקלינאות תקשורת להורים (מבוסס על המלצות קלינאיות ומחקרי רכישת שפה, כולל נורמות לעברית)
+function slpTips(c) {
+  const f = c.settings?.gender === 'f';
+  const he = f ? 'היא' : 'הוא', him = f ? 'לה' : 'לו', his = f ? 'שלה' : 'שלו', say = f ? 'אומרת' : 'אומר';
+  const tips = [
+    ['🐢', 'לאט, קצר ומודגש', `משפטים של 1–3 מילים, קצת יותר לאט, ולהדגיש את המילה החשובה: "כלב… הנה כלב!… כלב גדול".`],
+    ['🔁', 'הרבה חזרות', 'אותה מילה הרבה פעמים ביום, בתוך משחק ושגרה: אוכל, מקלחת, לבוש, יציאה.'],
+    ['⏳', 'לחכות בשקט', `אחרי שאמרתם משהו, לחכות 5–10 שניות. לתת ${him} זמן לחשוב ולענות.`],
+    ['✨', 'לא לתקן, לחזור נכון', `אם ${he} ${say} "פוח", לא לבקש "תגיד נכון". פשוט לחזור בשמחה: "כן! תפוח!".`],
+    ['➕', 'להוסיף מילה', `${he} ${say} "אוטו"? אתם: "אוטו נוסע!". מילה אחת יותר ממה ש${he} ${say}.`],
+    ['👀', 'פנים מול פנים', `לרדת לגובה ${his}, שיראה את הפה, ובלי טלוויזיה ברקע.`],
+  ];
+  return `<div class="section-title">💡 איך לעזור ${him} לדבר (מקלינאות תקשורת)</div>
+  <div class="card">${tips.map(([e, t, d]) => `<div class="li" style="align-items:flex-start"><div style="font-size:24px;width:36px;text-align:center">${e}</div><div class="grow"><div class="t">${t}</div><div class="s" style="line-height:1.45">${esc(d)}</div></div></div>`).join('')}
+    <div class="small" style="margin-top:12px;line-height:1.5;background:#FFF8E1;border-radius:12px;padding:10px 12px">
+      <b>זה תקין בגיל 3:</b> ר׳ מגיעה מאוחר, ש/ס/צ/ז מתייצבים רק לקראת גיל בית ספר, וצירופים כמו "סְפָּגֶטִי" בערך בגיל 4. לא מתקנים אותם עכשיו, רק משמיעים נכון.
+    </div>
+    <div class="small muted" style="margin-top:10px;line-height:1.5">מתי להתייעץ עם קלינאית תקשורת: אם בגיל 3 קשה להבין ${f ? 'ממנה' : 'ממנו'} יותר ממילה אחת מכל חמש, או שאין עדיין משפטים של 3 מילים.</div>
+  </div>`;
+}
 function speechInsights(speech) {
   if (!speech.length) return '';
   const m = {};
@@ -831,7 +851,7 @@ function speechInsights(speech) {
   const good = list.filter((x) => x.ok / x.n >= 0.7).slice(0, 8);
   return `<div class="section-title">🗣️ התקדמות בדיבור (7 ימים)</div><div class="card">
     <div class="row wrap" style="gap:6px">${good.map((x) => `<span class="chip">${esc(x.emoji)} ${esc(x.text)} <span class="badge ok">${Math.round((x.ok / x.n) * 100)}%</span></span>`).join('') || '<span class="muted small">עוד אין מילים שהצליחו</span>'}</div>
-    ${hard.length ? `<div class="small muted" style="margin:12px 0 6px">כדאי להתאמן יחד על:</div><div class="row wrap" style="gap:6px">${hard.map((x) => `<span class="chip">${esc(x.emoji)} ${esc(x.text)}</span>`).join('')}</div>` : ''}
+    ${hard.length ? `<div class="small muted" style="margin:12px 0 6px">מילים שכדאי להשמיע הרבה בבית (בלי לבקש לחזור):</div><div class="row wrap" style="gap:6px">${hard.map((x) => `<span class="chip">${esc(x.emoji)} ${esc(x.text)}</span>`).join('')}</div>` : ''}
   </div>`;
 }
 function eventRow(e) {
@@ -1166,9 +1186,10 @@ TAB.play = (c, el) => {
       <label class="f">ניסוח המשפטים</label>
       ${seg('gnd', [['m', '👦 בן'], ['f', '👧 בת']], s.gender || 'm')}
       <label class="f">נושאים ${chosen.length ? '' : '<span class="badge">כולם</span>'}</label>
-      <div class="chips">${cats.map((k) => `<button class="chip-btn ${chosen.includes(k.id) ? 'on' : ''}" data-cat="${esc(k.id)}">${esc(k.emoji)} ${esc(k.title)}</button>`).join('')}</div>
+      <div class="chips">${cats.map((k) => `<button class="chip-btn ${chosen.includes(k.id) ? 'on' : ''}" data-cat="${esc(k.id)}">${esc(k.emoji)} ${esc(k.title)}${k.id === 'tongue' ? ' <span class="badge">מגיל 5</span>' : ''}</button>`).join('')}</div>
       <div class="small muted" style="margin-top:10px">${(cur.items || []).length} מילים ומשפטים מוקלטים. בלי בחירה, כל הנושאים פתוחים.</div>
     </div>
+    ${slpTips(c)}
     <div class="card"><div class="row"><div class="grow"><b>🎤 מיקרופון בטלפון הזה</b><div class="small muted">${mic ? 'מאושר ✓ הטלפון יקשיב לילד וייתן כוכבים' : 'לא מאושר. בלי מיקרופון הילד שומע וחוזר, בלי בדיקה'}</div></div>${mic ? '' : '<button class="chip-btn on" id="mic">אישור</button>'}</div>
       <div class="small muted" style="margin-top:8px">בטאבלט של הילד מאשרים את המיקרופון במסך "הורים" שבו.</div></div>`;
   $('#gon', el).onchange = (e) => setS(c, 'gamesOn', e.target.checked);
@@ -1207,7 +1228,8 @@ TAB.time = (c, el) => {
     </div>
     <div class="section-title">⏳ זמן מסך יומי</div>
     <div class="card"><div class="chips">${[[0, 'ללא'], [30, '30 דק׳'], [45, '45 דק׳'], [60, 'שעה'], [90, 'שעה וחצי'], [120, 'שעתיים'], [180, '3 שעות']].map(([v, l]) => `<button class="chip-btn ${lim === v ? 'on' : ''}" data-lim="${v}">${l}</button>`).join('')}</div>
-      <div class="small muted" style="margin-top:10px">כשנגמר הזמן, הילד רואה מסך "נגמר הזמן להיום" עם הדמות ישנה. הספירה משותפת לכל המכשירים של הילד.</div></div>
+      <div class="small muted" style="margin-top:10px">כשנגמר הזמן, הילד רואה מסך "נגמר הזמן להיום" עם הדמות ישנה. הספירה משותפת לכל המכשירים של הילד.</div>
+      <div class="small" style="margin-top:8px;line-height:1.5">💡 ההמלצה של איגוד רופאי הילדים האמריקאי (AAP) ושל ארגון הבריאות העולמי לגילאי 2–5: עד שעה ביום, ועדיף לצפות יחד ולדבר על מה שרואים.</div></div>
     <div class="section-title">🌙 שעת שינה</div>
     <div class="card">
       <div style="margin:-10px -16px 0">${sw('bon', bt.on, 'שעת שינה פעילה', 'בשעות האלה המכשיר מציג "לילה טוב"')}</div>
