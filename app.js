@@ -53,7 +53,8 @@ const ALL_GAME_IDS = [...GAMES, ...WORD_GAMES].map((g) => g.id);
 const STICKERS = ['❤️', '😘', '⭐', '🌈', '🦄', '🎉', '👍', '🤗', '🍦', '🐶'];
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 const DEFAULT_BLOCKED = ['kill', 'killer', 'murder', 'horror', 'scary', 'creepy', 'gore', 'blood', 'death', 'dead', 'die', 'gun', 'shoot', 'shooting', 'war', 'zombie', 'ghost', 'nightmare', 'scream', 'fight', 'prank', 'huggy wuggy', 'poppy playtime', 'momo', 'granny', 'five nights', 'fnaf', 'squid game', 'mortal kombat', 'sex', 'porn', '18+', 'nsfw', 'curse', 'swear', 'רצח', 'הורג', 'הרג', 'מוות', 'מת', 'דם', 'אימה', 'מפחיד', 'מפחידה', 'אקדח', 'ירי', 'מלחמה', 'זומבי', 'רוח רפאים', 'סיוט', 'צרחות', 'אלימות', 'מכות', 'פיגוע', 'טרור', 'קללות', 'סקס'];
-const SEARCH_TIPS = ['ערוץ הופ', 'ילדות ישראלית', 'שירי ילדים', 'Pinkfong', 'Cocomelon', 'Super Simple Songs'];
+const SEARCH_TIPS = ['ערוץ הופ', 'ילדות ישראלית', 'בייבי', 'שירי ילדים', 'Pinkfong', 'Cocomelon', 'Super Simple Songs'];
+const VIDEO_TIPS = ['שירי ילדים', 'שיר ערש', 'אוטובוס עם גלגלים', 'מכבי אש לילדים', 'חיות בחווה', 'ספירה לילדים'];
 
 // ---------------- מצב ----------------
 const S = { boot: null, st: null, stack: [], tab: {}, act: {}, timers: {}, curriculum: null };
@@ -848,20 +849,257 @@ function timeline(evs) {
 }
 
 // ----- סרטונים -----
-TAB.videos = (c, el) => {
+// ----- סרטונים: מה הילד רואה, הוספת תוכן, הגדרות -----
+const fmtDur = (sec) => {
+  sec = +sec || 0;
+  if (!sec) return '';
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = String(sec % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+};
+const fmtCount = (n) => n == null ? '' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + ' מיליון' : n >= 1e3 ? Math.round(n / 1e3) + ' אלף' : String(n);
+function videoIdFrom(text) {
+  const t = String(text || '').trim();
+  const m = t.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) || t.match(/^([\w-]{11})$/);
+  return m ? m[1] : null;
+}
+function blockedRegexes(words) {
+  const esc2 = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return words.map((w) => { try { return new RegExp('(^|[^\\p{L}\\p{N}])[והבלכמש]?' + esc2(w) + '(?![\\p{L}\\p{N}])', 'iu'); } catch (e) { return null; } }).filter(Boolean);
+}
+// אותם מסננים כמו באפליקציה של הילד
+function filterFeed(c, videos) {
   const s = c.settings;
+  const words = blockedRegexes(Array.isArray(s.blockedWords) ? s.blockedWords : DEFAULT_BLOCKED);
+  const hidden = new Set((s.hiddenVideos || []).map((h) => h.id || h));
+  const out = [], why = { words: 0, kids: 0, shorts: 0, hidden: 0 };
+  const seen = new Set();
+  for (const v of (s.extraVideos || []).map((x) => Object.assign({ extra: true }, x)).concat(videos)) {
+    if (seen.has(v.id)) continue;
+    seen.add(v.id);
+    if (hidden.has(v.id)) { why.hidden++; continue; }
+    if (!v.extra) {
+      if (words.some((r) => r.test(v.title))) { why.words++; continue; }
+      if (s.kidsOnly && !v.kids) { why.kids++; continue; }
+      const short = v.duration > 0 && v.duration <= 60;
+      if ((s.shorts === 'none' && short) || (s.shorts === 'only' && !short)) { why.shorts++; continue; }
+    }
+    out.push(v);
+  }
+  out.sort((a, b) => (b.extra ? 1 : 0) - (a.extra ? 1 : 0) || String(b.published || '').localeCompare(String(a.published || '')));
+  return { list: out, why };
+}
+function vcard(v, i) {
+  return `<div class="vcard ${v.hiddenNow ? 'off' : ''}" data-vi="${i}">
+    <div class="th" style="background-image:url('${esc(v.thumb)}')">${v.duration ? `<span class="dur">${fmtDur(v.duration)}</span>` : ''}${v.extra ? '<span class="tag">⭐ הוספתם</span>' : ''}</div>
+    <div class="vt">${esc(v.title)}</div><div class="vc ellipsis">${esc(v.channel || '')}</div></div>`;
+}
+function playerSheet(v, c, opts = {}) {
+  const name = esc(c.name);
+  sheet(`<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <b style="line-height:1.4;display:block">${esc(v.title)}</b>
+    <div class="small muted" style="margin-top:4px">${esc(v.channel || '')}${v.duration ? ' · ' + fmtDur(v.duration) : ''}${v.kids ? ' · 👶 לילדים' : ''}</div>
+    <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
+      ${opts.add ? `<button class="btn small" id="pa">＋ הוספה ל${name}</button>` : ''}
+      ${opts.hide ? `<button class="btn secondary small" id="ph">🚫 להסתיר מ${name}</button>` : ''}
+      <button class="btn secondary small" id="po">↗ ביוטיוב</button>
+    </div>`, (el, close) => {
+    if ($('#pa')) $('#pa').onclick = () => { close(); opts.add(v); };
+    if ($('#ph')) $('#ph').onclick = () => { close(); opts.hide(v); };
+    $('#po').onclick = () => { const u = 'https://www.youtube.com/watch?v=' + v.id; if (A.openUrl) A.openUrl(u); else window.open(u, '_blank'); };
+  });
+}
+function addExtraVideo(c, v) {
+  const s = c.settings;
+  const list = (s.extraVideos || []).filter((x) => x.id !== v.id);
+  list.unshift({ id: v.id, title: v.title, channel: v.channel, thumb: v.thumb, duration: v.duration || 0, published: v.published || '' });
+  setS(c, 'extraVideos', list.slice(0, 200));
+  setS(c, 'hiddenVideos', (s.hiddenVideos || []).filter((h) => (h.id || h) !== v.id));
+  toast('נוסף לפיד של ' + c.name + ' ⭐');
+}
+function hideVideo(c, v) {
+  const s = c.settings;
+  const list = (s.hiddenVideos || []).filter((h) => (h.id || h) !== v.id);
+  list.unshift({ id: v.id, title: v.title, thumb: v.thumb });
+  setS(c, 'hiddenVideos', list.slice(0, 500));
+  setS(c, 'extraVideos', (s.extraVideos || []).filter((x) => x.id !== v.id));
+  toast('הוסתר מ' + c.name);
+}
+async function loadFeed(c, force) {
+  S.feed = S.feed || {};
+  const chans = (c.settings.channels || []).filter((ch) => ch.uploads);
+  const sig = chans.map((ch) => ch.id).join(',');
+  const f = S.feed[c.id];
+  if (!force && f && f.sig === sig && Date.now() - f.at < 15 * 60000) return f;
+  const r = chans.length ? await yt({ action: 'videos', pages: 2, channels: chans.map((ch) => ({ id: ch.id, uploads: ch.uploads, title: ch.title })) }) : { videos: [] };
+  return (S.feed[c.id] = { sig, at: Date.now(), videos: r.videos || [], errors: r.errors || [] });
+}
+async function channelPreview(c, x, onAdd) {
+  sheet(`<div class="row" style="gap:12px;align-items:center"><img class="ch-thumb" src="${esc(x.thumb)}" alt=""><div class="grow"><b>${esc(x.title)}</b>
+      <div class="small muted">${x.subs != null ? fmtCount(x.subs) + ' מנויים · ' : ''}${x.videos ? fmtCount(x.videos) + ' סרטונים' : ''}</div></div></div>
+    <div id="cpv" style="margin-top:12px"><div class="spinner" style="margin:24px auto"></div></div>
+    ${onAdd ? '<button class="btn" id="cpa" style="margin-top:12px">＋ הוספת הערוץ</button>' : ''}`, async (el, close) => {
+    if ($('#cpa')) $('#cpa').onclick = () => { close(); onAdd(); };
+    try {
+      const ch = x.uploads ? x : (await yt({ action: 'resolve', id: x.id })).channel;
+      if (!ch) throw { message: 'הערוץ לא נמצא' };
+      const r = await yt({ action: 'videos', pages: 1, channels: [{ id: ch.id, uploads: ch.uploads, title: ch.title }] });
+      const vids = (r.videos || []).sort((a, b) => String(b.published).localeCompare(String(a.published))).slice(0, 12);
+      const box = $('#cpv');
+      if (!box) return;
+      box.innerHTML = vids.length ? `<div class="small muted" style="margin-bottom:8px">הסרטונים האחרונים בערוץ (לחיצה לצפייה):</div><div class="vgrid">${vids.map(vcard).join('')}</div>` : '<div class="empty">אין סרטונים שאפשר לנגן</div>';
+      $$('[data-vi]', box).forEach((b) => b.onclick = () => playerSheet(vids[+b.dataset.vi], c, {}));
+    } catch (e) { const box = $('#cpv'); if (box) box.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+  });
+}
+
+TAB.videos = (c, el) => {
+  S.vmode = S.vmode || {};
+  const mode = S.vmode[c.id] || 'feed';
+  el.innerHTML = `${seg('vmode', [['feed', '👀 מה רואים'], ['add', '➕ הוספה'], ['set', '⚙️ הגדרות']], mode)}<div id="vb" style="margin-top:14px"></div>`;
+  onSeg(el, 'vmode', (v) => { S.vmode[c.id] = v; TAB.videos(c, el); });
+  VTAB[mode](c, $('#vb', el), el);
+};
+const VTAB = {};
+
+VTAB.feed = async (c, el, root) => {
+  const s = c.settings;
+  if (s.videos === false) {
+    el.innerHTML = `<div class="empty"><span class="e">📺</span>הסרטונים כבויים ל${esc(c.name)}. אפשר להפעיל ב"⚙️ הגדרות".</div>`;
+    return;
+  }
+  el.innerHTML = '<div class="spinner" style="margin:30px auto"></div>';
+  let f;
+  try { f = await loadFeed(c); } catch (e) { el.innerHTML = `<div class="err">${esc(errText(e))}</div>`; return; }
+  if (!el.isConnected) return;
+  const { list, why } = filterFeed(c, f.videos);
   const chans = s.channels || [];
+  S.vfilter = S.vfilter || {};
+  const sel = S.vfilter[c.id] || 'all';
+  const shown = sel === 'all' ? list : sel === 'extra' ? list.filter((v) => v.extra) : list.filter((v) => !v.extra && v.channelId === sel);
+  const filtered = why.words + why.kids + why.shorts;
+  S.vpage = S.vpage || {};
+  const limit = S.vpage[c.id] || 30;
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><span class="e">📺</span>עוד אין סרטונים בפיד של ${esc(c.name)}.<br>הוסיפו ערוצים או סרטונים ב"➕ הוספה".</div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="card small" style="line-height:1.7">
+      <b>${list.length}</b> סרטונים בפיד של ${esc(c.name)}, מ-${chans.length} ערוצים${(s.extraVideos || []).length ? ` ו-${s.extraVideos.length} שהוספתם` : ''}.
+      ${filtered ? `<br><span class="muted">${filtered} סוננו (${[why.words && why.words + ' מילים חסומות', why.shorts && why.shorts + ' לפי אורך', why.kids && why.kids + ' לא לילדים'].filter(Boolean).join(', ')})</span>` : ''}
+      ${why.hidden ? `<br><span class="muted">${why.hidden} הוסתרו על ידיכם</span>` : ''}
+      <div class="muted" style="margin-top:4px">באפליקציה הסדר מתערבב בכל כניסה. כאן מוצגים החדשים קודם.</div>
+    </div>
+    <div class="chips hscroll" style="margin:4px 0 12px">
+      <button class="chip-btn ${sel === 'all' ? 'on' : ''}" data-f="all">הכל</button>
+      ${(s.extraVideos || []).length ? `<button class="chip-btn ${sel === 'extra' ? 'on' : ''}" data-f="extra">⭐ שהוספתם</button>` : ''}
+      ${chans.map((ch) => `<button class="chip-btn ${sel === ch.id ? 'on' : ''}" data-f="${esc(ch.id)}">${esc(ch.title)}</button>`).join('')}
+    </div>
+    <div class="vgrid">${shown.slice(0, limit).map(vcard).join('')}</div>
+    ${shown.length > limit ? `<button class="btn secondary" id="more" style="margin-top:14px">עוד סרטונים (${shown.length - limit})</button>` : ''}
+    <button class="btn secondary small" id="rf" style="margin-top:12px">🔄 רענון</button>`;
+  const visible = shown.slice(0, limit);
+  $$('[data-f]', el).forEach((b) => b.onclick = () => { S.vfilter[c.id] = b.dataset.f; S.vpage[c.id] = 30; VTAB.feed(c, el, root); });
+  $$('[data-vi]', el).forEach((b) => b.onclick = () => {
+    const v = visible[+b.dataset.vi];
+    playerSheet(v, c, { hide: (vv) => { hideVideo(c, vv); VTAB.feed(c, el, root); } });
+  });
+  if ($('#more', el)) $('#more', el).onclick = () => { S.vpage[c.id] = limit + 30; VTAB.feed(c, el, root); };
+  $('#rf', el).onclick = async () => { el.innerHTML = '<div class="spinner" style="margin:30px auto"></div>'; try { await loadFeed(c, true); } catch (e) {} VTAB.feed(c, el, root); };
+};
+
+VTAB.add = (c, el, root) => {
+  const s = c.settings;
+  S.addmode = S.addmode || 'ch';
+  const chans = s.channels || [];
+  const extra = s.extraVideos || [];
+  el.innerHTML = `
+    ${seg('am', [['ch', '📺 ערוצים'], ['vid', '🎬 סרטון בודד']], S.addmode)}
+    <div class="card" style="margin-top:12px">
+      <div class="row"><input class="input grow" id="q" placeholder="${S.addmode === 'ch' ? 'חיפוש ערוץ...' : 'חיפוש סרטון או הדבקת קישור מיוטיוב'}" maxlength="200"><button class="btn small" id="qb">חיפוש</button></div>
+      <div class="chips" style="margin-top:10px">${(S.addmode === 'ch' ? SEARCH_TIPS : VIDEO_TIPS).map((t) => `<button class="chip-btn" data-tip="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <div id="res"></div>
+    </div>
+    ${S.addmode === 'ch' ? `
+      <div class="section-title">✅ ערוצים מאושרים (${chans.length})</div>
+      <div class="card tight">${chans.map((ch, i) => `<div class="li"><img class="ch-thumb" src="${esc(ch.thumb)}" alt=""><div class="grow t ellipsis">${esc(ch.title)}</div>
+        <button class="chip-btn" data-pv="${i}">👀</button><button class="chip-btn" data-rm="${i}">הסרה</button></div>`).join('') || '<div class="empty"><span class="e">📺</span>עוד אין ערוצים</div>'}</div>
+      <div class="small muted" style="margin:10px 4px;line-height:1.6">לפני שמוסיפים, לחצו 👀 כדי לראות את הסרטונים האחרונים של הערוץ. כל יום נכנסים לפיד הסרטונים החדשים מהערוצים המאושרים.</div>`
+    : `
+      <div class="section-title">⭐ סרטונים שהוספתם (${extra.length})</div>
+      <div class="card tight">${extra.map((v, i) => `<div class="li"><img class="vthumb" src="${esc(v.thumb)}" alt="" data-xp="${i}"><div class="grow" data-xp="${i}"><div class="t ellipsis2">${esc(v.title)}</div><div class="s ellipsis">${esc(v.channel || '')}${v.duration ? ' · ' + fmtDur(v.duration) : ''}</div></div>
+        <button class="chip-btn" data-xr="${i}">הסרה</button></div>`).join('') || '<div class="empty"><span class="e">🎬</span>אפשר להוסיף סרטון מסוים, למשל שיר שהוא אוהב, גם בלי כל הערוץ.</div>'}</div>`}`;
+  onSeg(el, 'am', (v) => { S.addmode = v; VTAB.add(c, el, root); });
+  const res = $('#res', el);
+  const doSearch = async (q) => {
+    if (!q) return;
+    res.innerHTML = '<div class="spinner" style="margin:20px auto"></div>';
+    try {
+      if (S.addmode === 'ch') {
+        const list = (await yt({ action: 'search', q })).channels || [];
+        res.innerHTML = list.length ? `<div style="margin:12px -16px 0">${list.map((x, i) => {
+          const has = (s.channels || []).some((ch) => ch.id === x.id);
+          return `<div class="li"><img class="ch-thumb" src="${esc(x.thumb)}" alt="" data-cp="${i}"><div class="grow" data-cp="${i}"><div class="t ellipsis">${esc(x.title)}</div>
+            <div class="s">${x.subs != null ? fmtCount(x.subs) + ' מנויים · ' : ''}${x.videos ? fmtCount(x.videos) + ' סרטונים' : ''}</div><div class="s ellipsis">${esc(x.description || '')}</div></div>
+            <button class="chip-btn" data-cp="${i}">👀</button>
+            <button class="chip-btn ${has ? '' : 'on'}" data-add="${i}" ${has ? 'disabled' : ''}>${has ? '✓' : '＋'}</button></div>`;
+        }).join('')}</div>` : '<div class="empty">לא נמצאו ערוצים</div>';
+        const addCh = async (x, b) => {
+          if (b) { b.disabled = true; b.textContent = '...'; }
+          try {
+            const rr = await yt({ action: 'resolve', id: x.id });
+            if (!rr.channel) throw { message: 'הערוץ לא נמצא' };
+            const list2 = s.channels || [];
+            if (!list2.some((ch) => ch.id === rr.channel.id)) list2.push(rr.channel);
+            setS(c, 'channels', list2);
+            if (S.feed) delete S.feed[c.id];
+            toast('נוסף: ' + rr.channel.title);
+            VTAB.add(c, el, root);
+          } catch (e) { if (b) { b.disabled = false; b.textContent = '＋'; } toast(errText(e)); }
+        };
+        $$('[data-add]', res).forEach((b) => b.onclick = () => addCh(list[+b.dataset.add], b));
+        $$('[data-cp]', res).forEach((b) => b.onclick = () => {
+          const x = list[+b.dataset.cp];
+          const has = (s.channels || []).some((ch) => ch.id === x.id);
+          channelPreview(c, x, has ? null : () => addCh(x));
+        });
+      } else {
+        const id = videoIdFrom(q);
+        let list;
+        if (id) { const r = await yt({ action: 'video', id }); list = r.video ? [r.video] : []; if (r.video && r.video.playable === false) { res.innerHTML = '<div class="err">את הסרטון הזה אי אפשר לנגן בתוך אפליקציות (בעל הסרטון חסם).</div>'; return; } }
+        else list = (await yt({ action: 'search_videos', q })).videos || [];
+        res.innerHTML = list.length ? `<div style="margin:12px -16px 0">${list.map((v, i) => {
+          const has = (s.extraVideos || []).some((x) => x.id === v.id);
+          return `<div class="li"><img class="vthumb" src="${esc(v.thumb)}" alt="" data-vp="${i}"><div class="grow" data-vp="${i}"><div class="t ellipsis2">${esc(v.title)}</div>
+            <div class="s ellipsis">${esc(v.channel || '')}${v.duration ? ' · ' + fmtDur(v.duration) : ''}${v.kids ? ' · 👶' : ''}</div></div>
+            <button class="chip-btn ${has ? '' : 'on'}" data-va="${i}" ${has ? 'disabled' : ''}>${has ? '✓' : '＋'}</button></div>`;
+        }).join('')}</div>` : '<div class="empty">לא נמצאו סרטונים</div>';
+        const addV = (v) => { addExtraVideo(c, v); VTAB.add(c, el, root); };
+        $$('[data-va]', res).forEach((b) => b.onclick = () => addV(list[+b.dataset.va]));
+        $$('[data-vp]', res).forEach((b) => b.onclick = () => {
+          const v = list[+b.dataset.vp];
+          const has = (s.extraVideos || []).some((x) => x.id === v.id);
+          playerSheet(v, c, has ? {} : { add: addV });
+        });
+      }
+    } catch (e) { res.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+  };
+  $('#qb', el).onclick = () => doSearch($('#q', el).value.trim());
+  $('#q', el).onkeydown = (e) => { if (e.key === 'Enter') doSearch(e.target.value.trim()); };
+  $('#q', el).addEventListener('paste', () => setTimeout(() => { if (S.addmode === 'vid' && videoIdFrom($('#q', el).value)) doSearch($('#q', el).value.trim()); }, 50));
+  $$('[data-tip]', el).forEach((b) => b.onclick = () => { $('#q', el).value = b.dataset.tip; doSearch(b.dataset.tip); });
+  $$('[data-rm]', el).forEach((b) => b.onclick = () => { const l = s.channels || []; l.splice(+b.dataset.rm, 1); setS(c, 'channels', l); if (S.feed) delete S.feed[c.id]; VTAB.add(c, el, root); });
+  $$('[data-pv]', el).forEach((b) => b.onclick = () => channelPreview(c, (s.channels || [])[+b.dataset.pv], null));
+  $$('[data-xr]', el).forEach((b) => b.onclick = () => { const l = s.extraVideos || []; l.splice(+b.dataset.xr, 1); setS(c, 'extraVideos', l); VTAB.add(c, el, root); });
+  $$('[data-xp]', el).forEach((b) => b.onclick = () => playerSheet((s.extraVideos || [])[+b.dataset.xp], c, {}));
+};
+
+VTAB.set = (c, el, root) => {
+  const s = c.settings;
   const blocked = Array.isArray(s.blockedWords) ? s.blockedWords : DEFAULT_BLOCKED;
+  const hidden = s.hiddenVideos || [];
   el.innerHTML = `
     <div class="card tight">${sw('vid', s.videos !== false, '📺 סרטונים פעילים', 'הלחצן "סרטונים" במסך של הילד')}</div>
-    <div class="section-title">✅ ערוצים מאושרים (${chans.length})</div>
-    <div class="card tight" id="chans">${chans.map((ch, i) => `<div class="li"><img class="ch-thumb" src="${esc(ch.thumb)}" alt=""><div class="grow t ellipsis">${esc(ch.title)}</div><button class="chip-btn" data-rm="${i}">הסרה</button></div>`).join('') || '<div class="empty"><span class="e">📺</span>עוד אין ערוצים. חפשו והוסיפו כאן למטה.</div>'}</div>
-    <div class="card">
-      <div class="row"><input class="input grow" id="q" placeholder="חיפוש ערוץ..." maxlength="60"><button class="btn small" id="qb">חיפוש</button></div>
-      <div class="chips" style="margin-top:10px">${SEARCH_TIPS.map((t) => `<button class="chip-btn" data-tip="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-      <div id="res"></div>
-      <div class="small muted" style="margin-top:10px;line-height:1.5">תסתכלו על הלוגו לפני שמוסיפים. רק ערוצים שהוספתם יופיעו לילד, וכל יום נכנסים מהם סרטונים חדשים.</div>
-    </div>
     <div class="section-title">🎬 סוג הסרטונים</div>
     <div class="card">
       ${seg('shorts', [['all', 'הכל'], ['none', 'בלי קצרים'], ['only', 'רק קצרים (רילס)']], s.shorts || 'all')}
@@ -874,51 +1112,24 @@ TAB.videos = (c, el) => {
       <div class="chips" id="bw">${blocked.map((w, i) => `<span class="chip">${esc(w)}<button data-bw="${i}" aria-label="הסרה">✕</button></span>`).join('')}</div>
       <div class="row" style="margin-top:12px"><input class="input grow" id="nw" placeholder="מילה לחסימה" maxlength="30"><button class="btn small" id="addw">הוספה</button></div>
       <button class="btn secondary small" id="resetw" style="margin-top:10px">החזרה לרשימת ברירת המחדל</button>
-    </div>`;
+    </div>
+    <div class="section-title">🙈 סרטונים מוסתרים (${hidden.length})</div>
+    <div class="card tight">${hidden.map((h, i) => `<div class="li"><img class="vthumb" src="${esc(h.thumb || '')}" alt=""><div class="grow t ellipsis2">${esc(h.title || h.id || h)}</div><button class="chip-btn" data-un="${i}">החזרה</button></div>`).join('') || '<div class="empty">אין. ב"👀 מה רואים" אפשר להסתיר סרטון מסוים.</div>'}</div>`;
   $('#vid', el).onchange = (e) => setS(c, 'videos', e.target.checked);
   $('#kids', el).onchange = (e) => setS(c, 'kidsOnly', e.target.checked);
   onSeg(el, 'shorts', (v) => setS(c, 'shorts', v));
   onSeg(el, 'cols', (v) => setS(c, 'videoColumns', +v));
-  $$('[data-rm]', el).forEach((b) => b.onclick = () => { chans.splice(+b.dataset.rm, 1); setS(c, 'channels', chans); TAB.videos(c, el); });
-  const search = async (q) => {
-    if (!q) return;
-    const res = $('#res', el);
-    res.innerHTML = '<div class="spinner" style="margin:20px auto"></div>';
-    try {
-      const r = await yt({ action: 'search', q });
-      const list = r.channels || [];
-      res.innerHTML = list.length ? `<div style="margin:12px -16px 0">${list.map((x) => {
-        const has = chans.some((ch) => ch.id === x.id);
-        return `<div class="li"><img class="ch-thumb" src="${esc(x.thumb)}" alt=""><div class="grow"><div class="t ellipsis">${esc(x.title)}</div><div class="s ellipsis">${esc(x.description || '')}</div></div>
-          <button class="chip-btn ${has ? '' : 'on'}" data-add="${esc(x.id)}" ${has ? 'disabled' : ''}>${has ? '✓ נוסף' : '＋ הוספה'}</button></div>`;
-      }).join('')}</div>` : '<div class="empty">לא נמצאו ערוצים</div>';
-      $$('[data-add]', res).forEach((b) => b.onclick = async () => {
-        b.disabled = true;
-        b.textContent = '...';
-        try {
-          const rr = await yt({ action: 'resolve', id: b.dataset.add });
-          if (!rr.channel) throw { message: 'הערוץ לא נמצא' };
-          if (!chans.some((ch) => ch.id === rr.channel.id)) chans.push(rr.channel);
-          setS(c, 'channels', chans);
-          toast('נוסף: ' + rr.channel.title);
-          TAB.videos(c, el);
-        } catch (e) { b.disabled = false; b.textContent = '＋ הוספה'; toast(errText(e)); }
-      });
-    } catch (e) { res.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
-  };
-  $('#qb', el).onclick = () => search($('#q', el).value.trim());
-  $('#q', el).onkeydown = (e) => { if (e.key === 'Enter') search(e.target.value.trim()); };
-  $$('[data-tip]', el).forEach((b) => b.onclick = () => { $('#q', el).value = b.dataset.tip; search(b.dataset.tip); });
   const words = blocked.slice();
-  $$('[data-bw]', el).forEach((b) => b.onclick = () => { words.splice(+b.dataset.bw, 1); setS(c, 'blockedWords', words); TAB.videos(c, el); });
+  $$('[data-bw]', el).forEach((b) => b.onclick = () => { words.splice(+b.dataset.bw, 1); setS(c, 'blockedWords', words); VTAB.set(c, el, root); });
   $('#addw', el).onclick = () => {
     const w = $('#nw', el).value.trim();
     if (!w) return;
     if (!words.includes(w)) words.push(w);
     setS(c, 'blockedWords', words);
-    TAB.videos(c, el);
+    VTAB.set(c, el, root);
   };
-  $('#resetw', el).onclick = () => { delete s.blockedWords; scheduleSave(c); TAB.videos(c, el); };
+  $('#resetw', el).onclick = () => { delete s.blockedWords; scheduleSave(c); VTAB.set(c, el, root); };
+  $$('[data-un]', el).forEach((b) => b.onclick = () => { const l = hidden.slice(); l.splice(+b.dataset.un, 1); setS(c, 'hiddenVideos', l); VTAB.set(c, el, root); });
 };
 
 // ----- משחקים ולימוד -----
