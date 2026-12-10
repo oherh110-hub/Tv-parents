@@ -1,0 +1,1048 @@
+'use strict';
+/* לוח הבקרה של ההורים. רץ בתוך WebView באנדרואיד, או בדפדפן (אייפון) עם web-bridge.js.
+   כל הקריאות לשרת עוברות דרך window.Android: הגשר באפליקציה, או המימוש לדפדפן. */
+
+const A = window.Android;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------------- גשר ----------------
+let _id = 0;
+const _cb = {};
+window.__done = (id, ok, payload) => {
+  const c = _cb[id];
+  if (!c) return;
+  delete _cb[id];
+  ok ? c.res(payload) : c.rej(payload || { message: 'error' });
+};
+function call(method, ...args) {
+  return new Promise((res, rej) => {
+    const id = 'r' + ++_id;
+    _cb[id] = { res, rej };
+    try { A[method](id, ...args); } catch (e) { delete _cb[id]; rej({ message: String(e) }); }
+  });
+}
+const rpc = (name, args) => call('rpc', name, JSON.stringify(args));
+const yt = (args) => call('yt', JSON.stringify(args));
+
+function errText(e) {
+  const m = (e && (e.message || e.error)) || String(e || '');
+  if (/unauthorized/.test(m)) return 'אין הרשאה. ייתכן שהמכשיר הוסר או שהמשפחה נמחקה.';
+  if (/resolve host|timeout|failed to connect|network|Unable to|ConnectException|SocketTimeout|Load failed|Failed to fetch/i.test(m)) return 'אין חיבור לאינטרנט. נסו שוב.';
+  if (/quota/i.test(m)) return 'הגעתם למכסת החיפושים היומית של YouTube. נסו מחר.';
+  return m;
+}
+
+// ---------------- קבועים ----------------
+const AVATARS = ['🦁', '🐯', '🐻', '🐼', '🐨', '🐰', '🦊', '🐶', '🐱', '🐵', '🦄', '🐸', '🐧', '🐥', '🦖', '🐳', '🚀', '⭐', '🌈', '⚽', '🎈', '🧸', '👑', '🦋'];
+const COLORS = ['#7E57C2', '#5C6BC0', '#29B6F6', '#26A69A', '#66BB6A', '#FFB300', '#FF7043', '#EC407A'];
+const GAMES = [
+  { id: 'balloons', e: '🎈', n: 'בלונים', d: 'מפוצצים בלונים צבעוניים' },
+  { id: 'memory', e: '🃏', n: 'זיכרון', d: 'מוצאים זוגות של חיות' },
+  { id: 'shadow', e: '🐘', n: 'צללים', d: 'איזו חיה מתאימה לצל?' },
+  { id: 'paint', e: '🎨', n: 'ציור', d: 'מציירים באצבע ומדביקים מדבקות' },
+  { id: 'count', e: '🔢', n: 'כמה יש?', d: 'סופרים חפצים ובוחרים מספר' },
+];
+const WORD_GAMES = [
+  { id: 'say', e: '🦜', n: 'תגיד אחריי', d: 'שומעים, אומרים, והטלפון מקשיב ונותן כוכבים' },
+  { id: 'find', e: '🔍', n: 'מצא את התמונה', d: 'שומעים מילה ומוצאים את התמונה' },
+  { id: 'letters', e: 'אבג', n: 'אותיות', d: 'מכירים אותיות עם קריינות' },
+];
+const ALL_GAME_IDS = [...GAMES, ...WORD_GAMES].map((g) => g.id);
+const STICKERS = ['❤️', '😘', '⭐', '🌈', '🦄', '🎉', '👍', '🤗', '🍦', '🐶'];
+const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+const DEFAULT_BLOCKED = ['kill', 'killer', 'murder', 'horror', 'scary', 'creepy', 'gore', 'blood', 'death', 'dead', 'die', 'gun', 'shoot', 'shooting', 'war', 'zombie', 'ghost', 'nightmare', 'scream', 'fight', 'prank', 'huggy wuggy', 'poppy playtime', 'momo', 'granny', 'five nights', 'fnaf', 'squid game', 'mortal kombat', 'sex', 'porn', '18+', 'nsfw', 'curse', 'swear', 'רצח', 'הורג', 'הרג', 'מוות', 'מת', 'דם', 'אימה', 'מפחיד', 'מפחידה', 'אקדח', 'ירי', 'מלחמה', 'זומבי', 'רוח רפאים', 'סיוט', 'צרחות', 'אלימות', 'מכות', 'פיגוע', 'טרור', 'קללות', 'סקס'];
+const SEARCH_TIPS = ['ערוץ הופ', 'ילדות ישראלית', 'שירי ילדים', 'Pinkfong', 'Cocomelon', 'Super Simple Songs'];
+
+// ---------------- מצב ----------------
+const S = { boot: null, st: null, stack: [], tab: {}, act: {}, timers: {}, curriculum: null };
+const token = () => S.boot.parentToken;
+const WEB = () => !!(S.boot && S.boot.web);
+
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function dayKey(iso) {
+  const d = new Date(iso);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function ago(iso) {
+  if (!iso) return 'אף פעם';
+  const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  if (s < 60) return 'עכשיו';
+  if (s < 3600) return 'לפני ' + Math.floor(s / 60) + ' דק׳';
+  if (s < 86400) return 'לפני ' + Math.floor(s / 3600) + ' ש׳';
+  return 'לפני ' + Math.floor(s / 86400) + ' ימים';
+}
+const hhmm = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function fmtMin(m) {
+  m = Math.round(m || 0);
+  if (m < 60) return m + ' דק׳';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + ' ש׳' + (r ? ' ו-' + r + ' דק׳' : '');
+}
+function fmtSec(s) { s = Math.round(s || 0); return s < 60 ? s + ' שנ׳' : Math.round(s / 60) + ' דק׳'; }
+const isOnline = (d) => d.last_seen && Date.now() - Date.parse(d.last_seen) < 75000;
+
+// ---------------- רכיבי ממשק ----------------
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+let _sheetClose = null;
+function sheet(html, onMount) {
+  closeSheet();
+  const layer = $('#layer');
+  layer.innerHTML = `<div class="scrim"><div class="sheet"><div class="grab"></div>${html}</div></div>`;
+  const scrim = $('.scrim', layer);
+  const close = () => { layer.innerHTML = ''; _sheetClose = null; };
+  scrim.addEventListener('click', (e) => { if (e.target === scrim) close(); });
+  _sheetClose = close;
+  if (onMount) onMount($('.sheet', layer), close);
+  return close;
+}
+function closeSheet() { if (_sheetClose) { _sheetClose(); return true; } return false; }
+function confirmBox(title, text, okLabel = 'אישור', danger = false) {
+  return new Promise((res) => {
+    sheet(`<h3>${esc(title)}</h3><p class="muted" style="line-height:1.6">${esc(text)}</p>
+      <button class="btn ${danger ? 'danger' : ''}" id="ok">${esc(okLabel)}</button>
+      <button class="btn secondary" id="no">ביטול</button>`, (el, close) => {
+      $('#ok', el).onclick = () => { close(); res(true); };
+      $('#no', el).onclick = () => { close(); res(false); };
+    });
+  });
+}
+function sw(id, on, label, sub = '') {
+  return `<div class="li"><div class="grow"><div class="t">${label}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>
+    <label class="sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span></span></label></div>`;
+}
+function seg(id, options, value) {
+  return `<div class="seg" id="${id}">${options.map(([v, l]) => `<button data-v="${esc(v)}" class="${String(v) === String(value) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+}
+function onSeg(root, id, fn) {
+  $$(`#${id} button`, root).forEach((b) => b.onclick = () => {
+    $$(`#${id} button`, root).forEach((x) => x.classList.toggle('on', x === b));
+    fn(b.dataset.v);
+  });
+}
+const avatar = (c, cls = '') => `<div class="av ${cls}" style="background:${esc(c.color || '#7E57C2')}">${esc(c.avatar || '🙂')}</div>`;
+const backIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const refreshIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>';
+
+function topbar({ title, sub = '', back = false, right = '' }) {
+  $('#top').innerHTML = `<div class="top"><div class="row">
+    ${back ? `<button class="icon-btn" id="tb-back" aria-label="חזרה">${backIcon}</button>` : ''}
+    <div class="grow"><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
+    <span id="saving"></span>${right}</div></div>`;
+  if (back) $('#tb-back').onclick = () => window.goBack();
+}
+function setSaving(t) {
+  const el = $('#saving');
+  if (!el) return;
+  el.innerHTML = t ? `<span class="saving">${esc(t)}</span>` : '';
+  if (t === 'נשמר ✓') setTimeout(() => { if (el.textContent === 'נשמר ✓') el.innerHTML = ''; }, 1500);
+}
+const app = () => $('#app');
+
+// ---------------- ניווט ----------------
+function go(name, params = {}) { S.stack.push({ name, params }); render(); window.scrollTo(0, 0); }
+function replace(name, params = {}) { S.stack = [{ name, params }]; render(); window.scrollTo(0, 0); }
+function back() {
+  if (S.stack.length > 1) { S.stack.pop(); render(); window.scrollTo(0, 0); return true; }
+  return false;
+}
+window.goBack = () => closeSheet() || back();
+window.onResumeApp = () => { if (S.boot && S.boot.parentToken) refresh(true); };
+function render() {
+  const v = S.stack[S.stack.length - 1];
+  (VIEWS[v.name] || VIEWS.onboard)(v.params || {});
+}
+const cur = () => S.stack[S.stack.length - 1]?.name;
+
+// ---------------- נתונים ----------------
+const child = (id) => (S.st?.children || []).find((c) => c.id === id);
+function devicesOf(c) {
+  const devs = S.st?.devices || [];
+  if ((S.st?.children || []).length === 1) return devs;
+  return devs.filter((d) => d.active_child_id === c.id);
+}
+const extraToday = (c) => (c.extra_day === today() ? c.extra_minutes || 0 : 0);
+function ageText(c) {
+  if (!c.birth_year) return '';
+  const a = new Date().getFullYear() - c.birth_year;
+  const girl = c.settings?.gender === 'f';
+  if (a <= 0) return girl ? 'תינוקת' : 'תינוק';
+  return (girl ? 'בת ' : 'בן ') + a;
+}
+async function refresh(silent = false) {
+  try {
+    S.st = await rpc('parent_state', { p_token: token(), p_day: today() });
+    if (!silent || cur() === 'home') render();
+  } catch (e) {
+    if (/unauthorized/.test(e.message || '')) {
+      replace('lost');
+    } else if (!silent) {
+      app().innerHTML = `<div class="empty"><span class="e">📡</span>${esc(errText(e))}<br><br><button class="btn small" id="retry" style="margin:auto">נסו שוב</button></div>`;
+      $('#retry').onclick = () => refresh();
+    }
+  }
+}
+function scheduleSave(c) {
+  setSaving('שומר...');
+  clearTimeout(S.timers[c.id]);
+  S.timers[c.id] = setTimeout(async () => {
+    try {
+      const r = await rpc('save_child', { p_token: token(), p_child: { id: c.id, name: c.name, avatar: c.avatar, color: c.color, birth_year: c.birth_year ?? '', settings: c.settings } });
+      Object.assign(c, r);
+      setSaving('נשמר ✓');
+    } catch (e) { setSaving(''); toast('לא נשמר: ' + errText(e)); }
+  }, 450);
+}
+function setS(c, path, value) {
+  const parts = path.split('.');
+  let o = (c.settings = c.settings || {});
+  for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]] = o[parts[i]] || {};
+  o[parts[parts.length - 1]] = value;
+  scheduleSave(c);
+}
+function defaultSettings({ birthYear, gender, legacy }) {
+  const age = birthYear ? new Date().getFullYear() - birthYear : 3;
+  const s = {
+    videos: true, channels: [], games: ALL_GAME_IDS.slice(), gamesOn: true, words: true,
+    learn: { level: age <= 3 ? 1 : age <= 5 ? 2 : 3, cats: [] },
+    gender: gender || 'm', dailyLimit: 0, bedtime: { on: false, from: '19:30', to: '07:00' },
+    breakEvery: 0, videoColumns: 1, shorts: 'all', kidsOnly: false,
+  };
+  if (legacy) {
+    if (Array.isArray(legacy.channels)) s.channels = legacy.channels;
+    if (Array.isArray(legacy.blocked)) s.blockedWords = legacy.blocked;
+    if (legacy.columns) s.videoColumns = legacy.columns;
+  }
+  return s;
+}
+function curriculum() {
+  if (!S.curriculum) { try { S.curriculum = JSON.parse(A.curriculum()); } catch (e) { S.curriculum = {}; } }
+  return S.curriculum;
+}
+
+// =================================================================
+//                              מסכים
+// =================================================================
+const VIEWS = {};
+
+// ---------- פתיחה ----------
+VIEWS.onboard = () => {
+  topbar({ title: 'הטלוויזיה שלי', sub: 'עולם בטוח לילדים, שליטה מלאה להורים' });
+  app().innerHTML = `
+    <div class="hero"><img src="mascot.png" alt=""><h2>ברוכים הבאים! 👋</h2>
+      <p>בכמה צעדים קצרים מגדירים משפחה, מוסיפים ילדים ומחברים מכשירים.</p></div>
+    <button class="big-choice" data-go="create"><div class="e">👨‍👩‍👧</div><div><b>אני הורה, משפחה חדשה</b><span>יוצרים משפחה, קוד הורים ופרופיל לילד</span></div></button>
+    <button class="big-choice" data-go="joinParent"><div class="e">🔑</div><div><b>הצטרפות כהורה נוסף</b><span>יש לי קוד מההורה השני</span></div></button>
+    ${WEB() ? '' : '<button class="big-choice" data-go="joinDevice"><div class="e">🧒</div><div><b>זה מכשיר של ילד</b><span>מחברים אותו למשפחה עם קוד מההורה</span></div></button>'}
+    <button class="btn secondary" data-go="restore" style="margin-top:6px">♻️ שחזור עם קוד שחזור</button>
+    ${WEB() ? '<div class="small muted" style="text-align:center;margin-top:14px;line-height:1.6">מצב ילד עובד בטלפון אנדרואיד. מכאן מנהלים את המשפחה מרחוק.</div>' : ''}
+    ${S.boot.fromKid ? '<button class="btn secondary" id="close">↩ חזרה לילד</button>' : ''}`;
+  $$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
+  if ($('#close')) $('#close').onclick = () => A.close();
+};
+
+// ---------- יצירת משפחה ----------
+VIEWS.create = () => {
+  topbar({ title: 'משפחה חדשה', sub: 'שלב 1 מתוך 2', back: true });
+  app().innerHTML = `<div class="card">
+      <label class="f">שם המשפחה</label><input class="input" id="fam" placeholder="למשל: משפחת כהן" maxlength="40">
+      <label class="f">איך לקרוא לך?</label><input class="input" id="me" placeholder="למשל: אבא" maxlength="30">
+      <label class="f">קוד הורים (4 עד 8 ספרות)</label><input class="input code-input" id="pin" inputmode="numeric" type="password" maxlength="8">
+      <label class="f">שוב את הקוד</label><input class="input code-input" id="pin2" inputmode="numeric" type="password" maxlength="8">
+      <div class="small muted" style="margin-top:10px;line-height:1.6">הקוד הזה פותח את מסך ההורים בכל המכשירים של המשפחה. הילד לא רואה אותו.</div>
+      <div class="err" id="err"></div>
+    </div>
+    <button class="btn" id="go">צור משפחה ✨</button>`;
+  $('#go').onclick = async () => {
+    const fam = $('#fam').value.trim(), me = $('#me').value.trim(), pin = $('#pin').value, pin2 = $('#pin2').value;
+    const err = $('#err');
+    if (!/^\d{4,8}$/.test(pin)) return (err.textContent = 'הקוד צריך להיות 4 עד 8 ספרות');
+    if (pin !== pin2) return (err.textContent = 'הקודים לא זהים');
+    $('#go').disabled = true;
+    $('#go').textContent = 'יוצר...';
+    try {
+      const r = await rpc('create_family', WEB() ? { p_family_name: fam, p_parent_name: me, p_device_name: null, p_web: true }
+        : { p_family_name: fam, p_parent_name: me, p_device_name: S.boot.deviceName });
+      A.saveSession(JSON.stringify(r));
+      S.boot.parentToken = r.parent_token;
+      S.boot.deviceToken = r.device_token;
+      S.boot.deviceId = r.device_id;
+      const h = JSON.parse(A.hashPin(pin));
+      await rpc('set_family', { p_token: token(), p_name: null, p_pin_salt: h.salt, p_pin_hash: h.hash });
+      replace('childForm', { first: true });
+    } catch (e) {
+      err.textContent = errText(e);
+      $('#go').disabled = false;
+      $('#go').textContent = 'צור משפחה ✨';
+    }
+  };
+};
+
+// ---------- טופס ילד (הוספה) ----------
+VIEWS.childForm = ({ first }) => {
+  const years = [];
+  for (let y = new Date().getFullYear(); y >= new Date().getFullYear() - 14; y--) years.push(y);
+  const st = { avatar: AVATARS[0], color: COLORS[0], gender: 'm' };
+  topbar({ title: first ? 'הילד הראשון' : 'ילד חדש', sub: first ? 'שלב 2 מתוך 2' : '', back: !first });
+  const legacyCount = first ? (S.boot.legacy?.channels || []).length : 0;
+  app().innerHTML = `<div class="card">
+      <label class="f">שם</label><input class="input" id="name" placeholder="למשל: נועם" maxlength="24">
+      <label class="f">דמות</label><div class="emoji-grid" id="avs">${AVATARS.map((a, i) => `<button data-a="${a}" class="${i === 0 ? 'on' : ''}">${a}</button>`).join('')}</div>
+      <label class="f">צבע</label><div class="swatches" id="cols">${COLORS.map((c, i) => `<button data-c="${c}" style="background:${c}" class="${i === 0 ? 'on' : ''}"></button>`).join('')}</div>
+      <label class="f">שנת לידה</label><select class="input" id="by">${years.map((y) => `<option ${y === new Date().getFullYear() - 3 ? 'selected' : ''}>${y}</option>`).join('')}</select>
+      <label class="f">בן או בת? (לניסוח המשפטים בלימוד הדיבור)</label>${seg('gender', [['m', '👦 בן'], ['f', '👧 בת']], 'm')}
+      ${legacyCount ? `<div class="badge ok" style="margin-top:14px">✓ ${legacyCount} הערוצים שהגדרת קודם יועברו לפרופיל</div>` : ''}
+      <div class="err" id="err"></div>
+    </div>
+    <button class="btn" id="go">${first ? 'סיום והתחלה 🚀' : 'הוסף ילד'}</button>`;
+  $$('#avs button').forEach((b) => b.onclick = () => { st.avatar = b.dataset.a; $$('#avs button').forEach((x) => x.classList.toggle('on', x === b)); });
+  $$('#cols button').forEach((b) => b.onclick = () => { st.color = b.dataset.c; $$('#cols button').forEach((x) => x.classList.toggle('on', x === b)); });
+  onSeg(app(), 'gender', (v) => (st.gender = v));
+  $('#go').onclick = async () => {
+    const name = $('#name').value.trim();
+    if (!name) return ($('#err').textContent = 'מה השם של הילד?');
+    const by = +$('#by').value;
+    $('#go').disabled = true;
+    try {
+      const c = await rpc('save_child', {
+        p_token: token(),
+        p_child: { name, avatar: st.avatar, color: st.color, birth_year: by, settings: defaultSettings({ birthYear: by, gender: st.gender, legacy: first ? S.boot.legacy : null }) },
+      });
+      if (first) A.setActiveChild(c.id);
+      await refresh(true);
+      replace('home');
+      toast(first ? 'המשפחה מוכנה! 🎉' : 'נוסף ✓');
+      if (first && !A.micGranted()) askMic();
+    } catch (e) {
+      $('#err').textContent = errText(e);
+      $('#go').disabled = false;
+    }
+  };
+};
+
+function askMic() {
+  sheet(`<h3>🎤 מיקרופון למשחק הדיבור</h3>
+    <p class="muted" style="line-height:1.6">במשחק "תגיד אחריי" הטלפון מקשיב לילד ונותן לו כוכבים, ויש גם תוכי שחוזר על מה שהוא אומר. ההקלטות לא נשמרות ולא נשלחות לשום מקום.</p>
+    <button class="btn" id="ok">אפשר מיקרופון</button><button class="btn secondary" id="no">אחר כך</button>`, (el, close) => {
+    $('#ok', el).onclick = () => { A.requestMic(); close(); };
+    $('#no', el).onclick = close;
+  });
+}
+
+// ---------- הצטרפות ----------
+function codeForm({ title, sub, withName, onCode }) {
+  topbar({ title, sub, back: true });
+  app().innerHTML = `<div class="card">
+      <label class="f">קוד (8 ספרות)</label><input class="input code-input" id="code" inputmode="numeric" maxlength="9" placeholder="••••••••">
+      ${withName ? '<label class="f">איך לקרוא לך?</label><input class="input" id="name" placeholder="למשל: אמא" maxlength="30">' : ''}
+      <div class="small muted" style="margin-top:10px;line-height:1.6">את הקוד יוצרים בטלפון של ההורה: מסך הבית ← ${withName ? '"המשפחה" ← "הוסף הורה"' : '"חבר מכשיר"'}. הקוד תקף ל-15 דקות.</div>
+      <div class="err" id="err"></div></div>
+    <button class="btn" id="go">חיבור</button>`;
+  $('#code').focus();
+  $('#go').onclick = async () => {
+    const code = $('#code').value.replace(/\D/g, '');
+    if (code.length !== 8) return ($('#err').textContent = 'הקוד צריך להיות 8 ספרות');
+    $('#go').disabled = true;
+    try {
+      const args = { p_code: code, p_name: withName ? $('#name').value.trim() : '', p_device_name: S.boot.deviceName };
+      if (WEB()) { args.p_web = true; args.p_device_name = null; }
+      const r = await rpc('join_family', args);
+      if (r.error) {
+        $('#err').textContent = r.error === 'too_many_attempts' ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.'
+          : r.error === 'wrong_kind' ? 'זה קוד לחיבור מכשיר של ילד. צריך קוד הורה: בטלפון של ההורה ← ⚙️ המשפחה ← "הוספת הורה".'
+          : 'הקוד שגוי או שפג תוקפו.';
+        $('#go').disabled = false;
+        return;
+      }
+      A.saveSession(JSON.stringify(r));
+      if (r.parent_token) S.boot.parentToken = r.parent_token;
+      S.boot.deviceToken = r.device_token;
+      S.boot.deviceId = r.device_id;
+      await onCode(r);
+    } catch (e) {
+      $('#err').textContent = errText(e);
+      $('#go').disabled = false;
+    }
+  };
+}
+VIEWS.joinParent = () => codeForm({
+  title: 'הצטרפות כהורה', withName: true,
+  onCode: async (r) => {
+    if (r.role === 'parent') { await refresh(true); replace('home'); toast('ברוכים הבאים למשפחה! 🎉'); }
+    else replace('pickChild');
+  },
+});
+VIEWS.joinDevice = () => codeForm({
+  title: 'חיבור מכשיר של ילד', withName: false,
+  onCode: async (r) => {
+    if (r.role === 'parent') { await refresh(true); replace('home'); return; }
+    await call('syncNow');
+    replace('pickChild');
+  },
+});
+
+// ---------- שחזור ----------
+VIEWS.restore = () => {
+  topbar({ title: 'שחזור הורה', back: true });
+  app().innerHTML = `<div class="card">
+    <p class="muted" style="line-height:1.6;margin-top:0">קוד השחזור מופיע בטלפון הקודם במסך "המשפחה". הוא מתחיל ב-p_.</p>
+    <label class="f">קוד שחזור</label><input class="input" id="t" dir="ltr" placeholder="p_..." autocomplete="off">
+    <div class="err" id="err"></div></div><button class="btn" id="go">שחזור</button>`;
+  $('#go').onclick = async () => {
+    const t = $('#t').value.trim();
+    if (!/^p_[0-9a-f]{20,}$/.test(t)) return ($('#err').textContent = 'הקוד לא נראה תקין');
+    $('#go').disabled = true;
+    try {
+      await rpc('parent_state', { p_token: t, p_day: today() });
+      const reg = WEB() ? {} : await rpc('register_device', { p_token: t, p_device_name: S.boot.deviceName });
+      const sess = Object.assign({ parent_token: t }, reg);
+      A.saveSession(JSON.stringify(sess));
+      S.boot.parentToken = t;
+      S.boot.deviceToken = reg.device_token || null;
+      S.boot.deviceId = reg.device_id || null;
+      await refresh(true);
+      replace('home');
+      toast('שוחזר ✓');
+    } catch (e) {
+      $('#err').textContent = /unauthorized/.test(e.message || '') ? 'הקוד לא נמצא' : errText(e);
+      $('#go').disabled = false;
+    }
+  };
+};
+
+// ---------- בחירת ילד למכשיר (אחרי חיבור) ----------
+VIEWS.pickChild = () => {
+  const sync = (() => { try { return JSON.parse(A.boot()).sync; } catch (e) { return null; } })();
+  const kids = sync?.children || [];
+  topbar({ title: 'מי משתמש במכשיר?', sub: 'המכשיר חובר למשפחה ✓' });
+  app().innerHTML = kids.length
+    ? `<div class="card tight">${kids.map((c) => `<div class="li click" data-id="${c.id}">${avatar(c)}<div class="grow t" style="font-size:19px">${esc(c.name)}</div><span class="muted">בחירה ›</span></div>`).join('')}</div>
+       <p class="muted small center">אפשר לשנות את זה בכל רגע מהטלפון של ההורה.</p>`
+    : `<div class="empty"><span class="e">🧒</span>עוד אין ילדים במשפחה. מוסיפים ילד בטלפון של ההורה.</div><button class="btn" id="later">המשך</button>`;
+  $$('[data-id]').forEach((r) => r.onclick = () => { A.setActiveChild(r.dataset.id); done(); });
+  if ($('#later')) $('#later').onclick = done;
+  function done() {
+    app().innerHTML = `<div class="hero"><img src="mascot.png" alt=""><h2>הכל מוכן! 🎉</h2>
+      <p>${S.boot.fromKid ? 'אפשר לחזור לילד.' : 'פותחים את "הטלוויזיה שלי" ונותנים לילד ליהנות.'}</p></div>
+      <button class="btn" id="fin">${S.boot.fromKid ? '↩ חזרה לילד' : 'סיום'}</button>`;
+    $('#fin').onclick = () => (S.boot.parentToken ? replace('home') : A.close());
+  }
+};
+
+// ---------- מכשיר של ילד (בלי הרשאות הורה) ----------
+VIEWS.device = () => {
+  const boot = (() => { try { return JSON.parse(A.boot()); } catch (e) { return S.boot; } })();
+  const sync = boot.sync || {};
+  const kids = sync.children || [];
+  topbar({ title: '🧒 מכשיר ילד', sub: esc(sync.family?.name || '') });
+  app().innerHTML = `
+    <div class="card"><div class="row"><span class="dot on"></span><div class="grow"><div class="t" style="font-weight:800">מחובר למשפחה</div>
+      <div class="small muted">כל ההגדרות של הילד נקבעות מהטלפון של ההורה, באפליקציה "הורים".</div></div></div>
+      <button class="btn secondary small" id="sync" style="margin-top:12px">🔄 סנכרון עכשיו</button></div>
+    <div class="section-title">🧒 מי משתמש במכשיר?</div>
+    <div class="card tight">${kids.map((c) => `<div class="li click" data-id="${c.id}">${avatar(c, 'sm')}<div class="grow t">${esc(c.name)}</div>${boot.activeChild === c.id ? '<span class="badge ok">פעיל</span>' : ''}</div>`).join('') || '<div class="empty">אין ילדים עדיין</div>'}</div>
+    <div class="section-title">⚙️ המכשיר הזה</div>
+    <div class="card tight">
+      ${sw('lock', boot.kidLock, '🔒 נעילת מסך במצב ילד', 'הילד לא יכול לצאת מהאפליקציה')}
+      <div class="li"><div class="grow"><div class="t">🎤 מיקרופון</div><div class="s">${boot.mic ? 'מאושר ✓' : 'לא מאושר: משחק הדיבור יעבוד בלי בדיקת הגייה'}</div></div>${boot.mic ? '' : '<button class="chip-btn" id="mic">אישור</button>'}</div>
+    </div>
+    <div class="section-title">🔓 פתיחה זמנית בלי אינטרנט</div>
+    <div class="card"><div class="small muted" style="margin-bottom:10px">אם המכשיר נעול ואין אינטרנט, אפשר לפתוח אותו כאן לזמן קצוב.</div>
+      <div class="row wrap"><button class="chip-btn" data-ov="30">30 דק׳</button><button class="chip-btn" data-ov="60">שעה</button><button class="chip-btn" data-ov="0">ביטול</button></div></div>
+    ${boot.fromKid ? '<button class="btn" id="kid">↩ חזרה לילד</button><button class="btn secondary" id="exit">🚪 יציאה ממצב ילד</button>' : ''}
+    <button class="btn danger" id="disc" style="margin-top:22px">ניתוק המכשיר מהמשפחה</button>
+    <p class="muted small center">גרסה ${esc(boot.version)}</p>`;
+  $('#sync').onclick = async () => { await call('syncNow'); toast('סונכרן ✓'); render(); };
+  $$('[data-id]').forEach((r) => r.onclick = () => { A.setActiveChild(r.dataset.id); toast('עודכן ✓'); setTimeout(render, 600); });
+  $('#lock').onchange = (e) => A.setKidLock(e.target.checked);
+  if ($('#mic')) $('#mic').onclick = () => A.requestMic();
+  $$('[data-ov]').forEach((b) => b.onclick = () => { A.overrideLocal(+b.dataset.ov); toast(+b.dataset.ov ? 'נפתח ✓' : 'בוטל ✓'); });
+  if ($('#kid')) $('#kid').onclick = () => A.close();
+  if ($('#exit')) $('#exit').onclick = () => A.exitKidMode();
+  $('#disc').onclick = async () => {
+    if (await confirmBox('לנתק את המכשיר?', 'המכשיר יפסיק לקבל הגדרות ולא יופיע אצל ההורה. אפשר לחבר מחדש עם קוד.', 'ניתוק', true)) {
+      A.disconnect();
+      S.boot.deviceToken = null;
+      replace('onboard');
+    }
+  };
+};
+
+VIEWS.lost = () => {
+  topbar({ title: 'החיבור נותק' });
+  app().innerHTML = `<div class="empty"><span class="e">🔌</span>ההרשאה של הטלפון הזה בוטלה (ייתכן שהמשפחה נמחקה).</div>
+    <button class="btn" id="re">התחלה מחדש</button>`;
+  $('#re').onclick = () => { A.disconnect(); S.boot.parentToken = null; S.boot.deviceToken = null; replace('onboard'); };
+};
+
+// ---------- בית (הורה) ----------
+function nowInfo(nd) {
+  if (!nd || !nd.screen) return null;
+  const g = [...GAMES, ...WORD_GAMES].find((x) => x.id === nd.game);
+  switch (nd.screen) {
+    case 'video': return { e: '▶️', t: 'צופה: ' + (nd.title || ''), img: nd.thumb };
+    case 'videos': return { e: '📺', t: 'בוחר סרטון' };
+    case 'channels': return { e: '📺', t: 'בוחר ערוץ' };
+    case 'games': return { e: g ? g.e : '🎮', t: g ? 'משחק: ' + g.n : 'במשחקים' };
+    case 'words': return { e: g ? g.e : '🗣️', t: (g ? g.n : 'לימוד דיבור') + (nd.item ? ' · ' + nd.item : '') };
+    case 'home': return { e: '🏠', t: 'במסך הבית' };
+    case 'rest': return { e: '😴', t: { LOCKED: 'נעול', BEDTIME: 'שעת שינה', LIMIT: 'נגמר הזמן להיום', BREAK: 'בהפסקה לעיניים' }[nd.reason] || 'במנוחה' };
+    default: return null;
+  }
+}
+function childCard(c) {
+  const st = S.st;
+  const used = st.usage_today?.[c.id] || 0;
+  const limit = (c.settings?.dailyLimit || 0) > 0 ? c.settings.dailyLimit + extraToday(c) : 0;
+  const devs = devicesOf(c);
+  const live = devs.filter(isOnline).map((d) => d.now_doing).find((n) => n && n.screen && n.screen !== 'idle');
+  const now = nowInfo(live);
+  const locked = devs.length > 0 && devs.every((d) => d.locked);
+  return `<div class="card kid" data-child="${c.id}">
+    <div class="row">${avatar(c)}<div class="grow"><div style="font-weight:800;font-size:19px">${esc(c.name)}</div>
+      <div class="small muted ellipsis">${esc(ageText(c))}${ageText(c) ? ' · ' : ''}${devs.length ? devs.map((d) => esc(d.name)).join(', ') : 'אין מכשיר משויך'}</div></div>
+      <span class="dot ${devs.some(isOnline) ? 'on' : ''}"></span></div>
+    <div class="row small" style="margin-top:12px;gap:6px"><b style="font-size:17px">${fmtMin(used)}</b><span class="muted">היום${limit ? ' מתוך ' + fmtMin(limit) : ''}</span>
+      ${extraToday(c) ? `<span class="badge">+${extraToday(c)} דק׳ בונוס</span>` : ''}</div>
+    ${limit ? `<div class="bar"><i class="${used >= limit ? 'over' : ''}" style="width:${Math.min(100, (used / limit) * 100)}%"></i></div>` : ''}
+    ${now ? `<div class="now">${now.img ? `<img src="${esc(now.img)}" alt="">` : `<div class="e">${now.e}</div>`}<div class="grow small"><b>עכשיו</b><div class="ellipsis">${esc(now.t)}</div></div></div>` : ''}
+    <div class="qa">
+      <button data-a="lock" class="${locked ? 'lock-on' : ''}">${locked ? '🔓 שחרר' : '🔒 נעל'}</button>
+      <button data-a="extra">⏱️ +15 דק׳</button>
+      <button data-a="heart">💌 שלח לב</button>
+    </div></div>`;
+}
+VIEWS.home = () => {
+  const st = S.st;
+  if (!st) { app().innerHTML = '<div class="spinner"></div>'; topbar({ title: 'הורים' }); refresh(); return; }
+  topbar({
+    title: `שלום ${esc(st.me?.name || '')} 👋`, sub: esc(st.family?.name || ''),
+    right: `<button class="icon-btn" id="rf" aria-label="רענון">${refreshIcon}</button><button class="icon-btn" id="fam" aria-label="המשפחה">⚙️</button>`,
+  });
+  const recentHearts = (st.hearts || []).filter((h) => Date.now() - Date.parse(h.at) < 86400000).slice(0, 2);
+  const kids = st.children || [];
+  app().innerHTML = `
+    ${S.boot.fromKid ? '<div class="row" style="margin-bottom:12px"><button class="btn small grow" id="kid">↩ חזרה לילד</button><button class="btn secondary small grow" id="exit">🚪 יציאה ממצב ילד</button></div>' : ''}
+    ${recentHearts.map((h) => { const c = child(h.child_id); return `<div class="heart-banner"><span class="e">💌</span><div class="grow">${esc(c ? c.name : 'הילד')} שלח לך לב<div class="small muted">${ago(h.at)}</div></div></div>`; }).join('')}
+    <div class="section-title">👧👦 הילדים</div>
+    ${kids.map(childCard).join('') || '<div class="card empty"><span class="e">🧸</span>עוד אין ילדים במשפחה</div>'}
+    <button class="btn secondary" id="add">＋ הוספת ילד</button>
+    <div class="section-title">📱 מכשירים</div>
+    <div class="card tight">${(st.devices || []).map((d) => {
+      const c = child(d.active_child_id) || (kids.length === 1 ? kids[0] : null);
+      return `<div class="li click" data-dev="${d.id}"><div style="font-size:28px">📱</div><div class="grow">
+        <div class="t">${esc(d.name)}${d.id === S.boot.deviceId ? ' <span class="badge">המכשיר הזה</span>' : ''}${d.locked ? ' <span class="badge bad">נעול</span>' : ''}</div>
+        <div class="s"><span class="dot ${isOnline(d) ? 'on' : ''}"></span> ${isOnline(d) ? 'מחובר עכשיו' : 'נראה ' + ago(d.last_seen)}${d.battery > 0 ? ' · 🔋' + d.battery + '%' : ''}</div></div>
+        ${c ? avatar(c, 'sm') : '<span class="small muted">לא משויך</span>'}</div>`;
+    }).join('') || '<div class="empty">אין מכשירים</div>'}</div>
+    <button class="btn" id="pair">＋ חיבור מכשיר של ילד</button>
+    <p class="muted small center" style="margin-top:18px">מתעדכן אוטומטית כל 15 שניות</p>`;
+  $('#rf').onclick = () => refresh();
+  $('#fam').onclick = () => go('family');
+  $('#add').onclick = () => go('childForm', { first: false });
+  $('#pair').onclick = () => showCode('device');
+  if ($('#kid')) $('#kid').onclick = () => A.close();
+  if ($('#exit')) $('#exit').onclick = () => A.exitKidMode();
+  $$('[data-dev]').forEach((r) => r.onclick = () => deviceSheet(r.dataset.dev));
+  $$('[data-child]').forEach((card) => {
+    const c = child(card.dataset.child);
+    card.onclick = (e) => { if (!e.target.closest('button')) go('child', { id: c.id }); };
+    $('[data-a="lock"]', card).onclick = () => lockChild(c);
+    $('[data-a="extra"]', card).onclick = async () => {
+      try { await rpc('give_extra', { p_token: token(), p_child_id: c.id, p_day: today(), p_minutes: 15 }); toast('נוספו 15 דקות ✓'); refresh(true); }
+      catch (e) { toast(errText(e)); }
+    };
+    $('[data-a="heart"]', card).onclick = () => stickerSheet(devicesOf(c), c);
+  });
+};
+async function lockChild(c) {
+  const devs = devicesOf(c);
+  if (!devs.length) return toast('אין מכשיר משויך לילד');
+  const lock = !devs.every((d) => d.locked);
+  try {
+    await Promise.all(devs.map((d) => rpc('update_device', { p_token: token(), p_device_id: d.id, p_patch: { locked: lock } })));
+    toast(lock ? '🔒 ננעל. הילד יראה מסך מנוחה תוך כמה שניות' : '🔓 שוחרר');
+    refresh(true);
+  } catch (e) { toast(errText(e)); }
+}
+function stickerSheet(devs, c) {
+  if (!devs.length) return toast('אין מכשיר משויך');
+  sheet(`<h3>💌 שליחה ל${esc(c ? c.name : 'מכשיר')}</h3>
+    <div class="sticker-grid">${STICKERS.map((s) => `<button data-s="${s}">${s}</button>`).join('')}</div>
+    <label class="f">הודעה קצרה (לא חובה)</label><input class="input" id="msg" maxlength="40" placeholder="למשל: אני אוהב אותך!">
+    <p class="small muted">המדבקה קופצת על המסך של הילד עם צליל, והוא יכול לשלוח לב בחזרה.</p>`, (el, close) => {
+    $$('[data-s]', el).forEach((b) => b.onclick = async () => {
+      const text = $('#msg', el).value.trim();
+      try {
+        await Promise.all(devs.map((d) => rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'sticker', p_payload: { emoji: b.dataset.s, text } })));
+        close();
+        toast('נשלח ' + b.dataset.s);
+      } catch (e) { toast(errText(e)); }
+    });
+  });
+}
+async function showCode(kind) {
+  let r;
+  try { r = await rpc('create_code', { p_token: token(), p_kind: kind }); } catch (e) { return toast(errText(e)); }
+  const pretty = r.code.slice(0, 4) + ' ' + r.code.slice(4);
+  const steps = kind === 'device'
+    ? ['במכשיר של הילד מתקינים את האפליקציה (אותו קובץ).', 'פותחים את הסמל "הורים" ובוחרים "זה מכשיר של ילד".', 'מקלידים את הקוד ובוחרים איזה ילד משתמש במכשיר.']
+    : ['בטלפון של ההורה השני מתקינים את האפליקציה.', 'פותחים את הסמל "הורים" ובוחרים "הצטרפות כהורה נוסף".', 'מקלידים את הקוד.'];
+  sheet(`<h3>${kind === 'device' ? '📱 חיבור מכשיר של ילד' : '👥 הוספת הורה'}</h3>
+    <div class="code-big" id="code">${pretty}</div>
+    <p class="center muted small" id="left"></p>
+    <ol class="steps">${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+    <div class="row" style="margin-top:14px"><button class="btn secondary small grow" id="cp">📋 העתקה</button>${A.canShare() ? '<button class="btn secondary small grow" id="sh">📤 שיתוף</button>' : ''}</div>`, (el, close) => {
+    $('#cp', el).onclick = () => { A.copy(r.code); toast('הועתק ✓'); };
+    if ($('#sh', el)) $('#sh', el).onclick = () => A.share('קוד חיבור ל"הטלוויזיה שלי": ' + r.code);
+    const end = Date.parse(r.expires_at);
+    const tick = () => {
+      if (!document.body.contains(el)) return;
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      $('#left', el).textContent = s ? `בתוקף עוד ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'פג התוקף. סגרו וצרו קוד חדש.';
+      if (s) setTimeout(tick, 1000);
+    };
+    tick();
+  });
+}
+function deviceSheet(id) {
+  const d = (S.st.devices || []).find((x) => x.id === id);
+  if (!d) return;
+  const kids = S.st.children || [];
+  const now = nowInfo(isOnline(d) ? d.now_doing : null);
+  sheet(`<h3>📱 ${esc(d.name)}</h3>
+    <div class="small muted" style="margin-top:-8px;margin-bottom:12px"><span class="dot ${isOnline(d) ? 'on' : ''}"></span> ${isOnline(d) ? 'מחובר עכשיו' : 'נראה ' + ago(d.last_seen)}${d.battery > 0 ? ' · 🔋' + d.battery + '%' : ''}${d.app_version ? ' · גרסה ' + esc(d.app_version) : ''}${now ? ' · ' + esc(now.t) : ''}</div>
+    <div class="card tight">${sw('dlock', d.locked, '🔒 נעילה', 'הילד יראה מסך מנוחה עד שתשחררו')}</div>
+    <label class="f">מי משתמש במכשיר</label>
+    <div class="row wrap">${kids.map((c) => `<button class="chip-btn ${d.active_child_id === c.id ? 'on' : ''}" data-k="${c.id}">${esc(c.avatar)} ${esc(c.name)}</button>`).join('')}</div>
+    <label class="f">שליחה למכשיר</label>
+    <div class="sticker-grid">${STICKERS.slice(0, 5).map((s) => `<button data-s="${s}">${s}</button>`).join('')}</div>
+    <button class="btn secondary" id="ring" style="margin-top:12px">🔔 צלצל כדי למצוא את המכשיר</button>
+    <label class="f">שם המכשיר</label><div class="row"><input class="input grow" id="nm" value="${esc(d.name)}" maxlength="30"><button class="btn small" id="svn">שמירה</button></div>
+    <button class="btn danger" id="rm" style="margin-top:18px">הסרת המכשיר מהמשפחה</button>`, (el, close) => {
+    const upd = async (patch, msg) => {
+      try { await rpc('update_device', { p_token: token(), p_device_id: d.id, p_patch: patch }); toast(msg); refresh(true); }
+      catch (e) { toast(errText(e)); }
+    };
+    $('#dlock', el).onchange = (e) => upd({ locked: e.target.checked }, e.target.checked ? '🔒 ננעל' : '🔓 שוחרר');
+    $$('[data-k]', el).forEach((b) => b.onclick = () => { $$('[data-k]', el).forEach((x) => x.classList.toggle('on', x === b)); upd({ active_child_id: b.dataset.k }, 'עודכן ✓'); });
+    $$('[data-s]', el).forEach((b) => b.onclick = async () => {
+      try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'sticker', p_payload: { emoji: b.dataset.s } }); toast('נשלח ' + b.dataset.s); }
+      catch (e) { toast(errText(e)); }
+    });
+    $('#ring', el).onclick = async () => {
+      try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'ring', p_payload: {} }); toast('🔔 המכשיר יצלצל תוך כמה שניות'); }
+      catch (e) { toast(errText(e)); }
+    };
+    $('#svn', el).onclick = () => upd({ name: $('#nm', el).value.trim() }, 'נשמר ✓');
+    $('#rm', el).onclick = async () => {
+      close();
+      const self = d.id === S.boot.deviceId;
+      if (await confirmBox('להסיר את המכשיר?', self ? 'זה הטלפון הזה. מצב הילד בטלפון יפסיק לעבוד עד שתחברו אותו מחדש.' : 'המכשיר יתנתק מהמשפחה ויפסיק לקבל הגדרות.', 'הסרה', true)) {
+        try { await rpc('remove_device', { p_token: token(), p_device_id: d.id }); toast('הוסר ✓'); refresh(true); }
+        catch (e) { toast(errText(e)); }
+      }
+    };
+  });
+}
+
+// ---------- ילד ----------
+const TABS = [['activity', '📊 פעילות'], ['videos', '📺 סרטונים'], ['play', '🎮 משחקים ולימוד'], ['time', '⏰ זמן'], ['profile', '🙂 פרופיל']];
+VIEWS.child = ({ id }) => {
+  const c = child(id);
+  if (!c) { back(); return; }
+  c.settings = c.settings || {};
+  topbar({ title: `${esc(c.avatar)} ${esc(c.name)}`, sub: esc(ageText(c)), back: true });
+  const tab = S.tab[id] || 'activity';
+  app().innerHTML = `<div class="tabs">${TABS.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div><div id="tb"></div>`;
+  $$('.tabs button').forEach((b) => b.onclick = () => { S.tab[id] = b.dataset.t; render(); });
+  TAB[tab](c, $('#tb'));
+};
+const TAB = {};
+
+// ----- פעילות -----
+TAB.activity = (c, el) => {
+  const a = S.act[c.id];
+  if (!a) {
+    el.innerHTML = '<div class="spinner"></div>';
+    rpc('child_activity', { p_token: token(), p_child_id: c.id, p_since: new Date(Date.now() - 7 * 86400000).toISOString(), p_limit: 400 })
+      .then((r) => { S.act[c.id] = r; if (cur() === 'child') render(); })
+      .catch((e) => { el.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; });
+    return;
+  }
+  const evs = a.events || [];
+  const todayKey = today();
+  // גרף שבועי
+  const byDay = {};
+  (a.week || []).forEach((w) => (byDay[w.day] = w.minutes));
+  byDay[todayKey] = Math.max(byDay[todayKey] || 0, S.st.usage_today?.[c.id] || 0);
+  const days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000); days.push({ key: dayKey(d.toISOString()), d }); }
+  const max = Math.max(30, ...days.map((x) => byDay[x.key] || 0));
+  const todays = evs.filter((e) => dayKey(e.at) === todayKey);
+  const speech = evs.filter((e) => e.type === 'speech');
+  const speechToday = todays.filter((e) => e.type === 'speech');
+  el.innerHTML = `
+    <div class="card"><div class="row"><b class="grow">זמן מסך השבוע</b><span class="small muted">דקות ביום</span></div>
+      <div class="chart">${days.map((x) => { const v = byDay[x.key] || 0; return `<div class="c ${x.key === todayKey ? 'today' : ''}"><span class="v">${v || ''}</span><div class="b" style="height:${Math.max(3, (v / max) * 100)}%"></div><span class="l">${x.key === todayKey ? 'היום' : DAYS[x.d.getDay()]}</span></div>`; }).join('')}</div></div>
+    <div class="stats">
+      <div class="stat"><b>${fmtMin(S.st.usage_today?.[c.id] || 0).replace(' דק׳', '')}</b><span>${(S.st.usage_today?.[c.id] || 0) >= 60 ? 'זמן היום' : 'דקות היום'}</span></div>
+      <div class="stat"><b>${todays.filter((e) => e.type === 'watch').length}</b><span>סרטונים</span></div>
+      <div class="stat"><b>${todays.filter((e) => e.type === 'game').length}</b><span>משחקים</span></div>
+      <div class="stat"><b>${speechToday.filter((e) => e.data?.ok).length}/${speechToday.length}</b><span>מילים</span></div>
+    </div>
+    ${speechInsights(speech)}
+    <div class="section-title">🕘 מה היה</div>
+    ${timeline(evs)}
+    <button class="btn secondary" id="more" style="margin-top:8px">🔄 רענון</button>`;
+  $('#more', el).onclick = () => { delete S.act[c.id]; render(); };
+};
+function speechInsights(speech) {
+  if (!speech.length) return '';
+  const m = {};
+  speech.forEach((e) => {
+    const k = e.data?.text || '?';
+    m[k] = m[k] || { text: k, emoji: e.data?.emoji || '', n: 0, ok: 0 };
+    m[k].n++;
+    if (e.data?.ok) m[k].ok++;
+  });
+  const list = Object.values(m).sort((x, y) => y.n - x.n);
+  const hard = list.filter((x) => x.n >= 2 && x.ok / x.n < 0.5).slice(0, 6);
+  const good = list.filter((x) => x.ok / x.n >= 0.7).slice(0, 8);
+  return `<div class="section-title">🗣️ התקדמות בדיבור (7 ימים)</div><div class="card">
+    <div class="row wrap" style="gap:6px">${good.map((x) => `<span class="chip">${esc(x.emoji)} ${esc(x.text)} <span class="badge ok">${Math.round((x.ok / x.n) * 100)}%</span></span>`).join('') || '<span class="muted small">עוד אין מילים שהצליחו</span>'}</div>
+    ${hard.length ? `<div class="small muted" style="margin:12px 0 6px">כדאי להתאמן יחד על:</div><div class="row wrap" style="gap:6px">${hard.map((x) => `<span class="chip">${esc(x.emoji)} ${esc(x.text)}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+function eventRow(e) {
+  const d = e.data || {};
+  const t = hhmm(e.at);
+  const g = [...GAMES, ...WORD_GAMES].find((x) => x.id === d.game);
+  switch (e.type) {
+    case 'watch':
+      return `<div class="li">${d.thumb ? `<img class="vthumb" src="${esc(d.thumb)}" alt="">` : '<div style="font-size:28px">▶️</div>'}<div class="grow"><div class="t" style="font-size:14px;line-height:1.35">${esc(d.title || 'סרטון')}</div><div class="s">${esc(d.channel || '')} · ${fmtSec(d.seconds)} · ${t}</div></div></div>`;
+    case 'game':
+      return `<div class="li"><div style="font-size:28px;width:44px;text-align:center">${g ? g.e : '🎮'}</div><div class="grow"><div class="t">${esc(g ? g.n : d.game || 'משחק')}</div><div class="s">${fmtSec(d.seconds)}${d.score ? ' · ⭐ ' + d.score : ''} · ${t}</div></div></div>`;
+    case 'speech':
+      return `<div class="li"><div style="font-size:28px;width:44px;text-align:center">${esc(d.emoji || '🗣️')}</div><div class="grow"><div class="t">${esc(d.text || '')} ${d.ok ? '<span class="badge ok">✓ הצליח</span>' : '<span class="badge">ניסיון</span>'}</div><div class="s">${d.heard ? 'שמעתי: "' + esc(d.heard) + '" · ' : ''}${t}</div></div></div>`;
+    case 'heart':
+      return `<div class="li"><div style="font-size:28px;width:44px;text-align:center">💌</div><div class="grow"><div class="t">שלח לב</div><div class="s">${t}</div></div></div>`;
+    default:
+      return '';
+  }
+}
+function timeline(evs) {
+  if (!evs.length) return '<div class="card empty"><span class="e">🌱</span>עוד אין פעילות. היא תופיע כאן תוך דקה מהשימוש.</div>';
+  const groups = {};
+  evs.forEach((e) => (groups[dayKey(e.at)] = groups[dayKey(e.at)] || []).push(e));
+  return Object.keys(groups).sort().reverse().map((k) => {
+    const d = new Date(k + 'T12:00:00');
+    const label = k === today() ? 'היום' : k === dayKey(new Date(Date.now() - 86400000).toISOString()) ? 'אתמול' : 'יום ' + DAYS[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+    const rows = groups[k].map(eventRow).filter(Boolean);
+    return rows.length ? `<div class="day-h">${label}</div><div class="card tight">${rows.slice(0, 60).join('')}</div>` : '';
+  }).join('');
+}
+
+// ----- סרטונים -----
+TAB.videos = (c, el) => {
+  const s = c.settings;
+  const chans = s.channels || [];
+  const blocked = Array.isArray(s.blockedWords) ? s.blockedWords : DEFAULT_BLOCKED;
+  el.innerHTML = `
+    <div class="card tight">${sw('vid', s.videos !== false, '📺 סרטונים פעילים', 'הלחצן "סרטונים" במסך של הילד')}</div>
+    <div class="section-title">✅ ערוצים מאושרים (${chans.length})</div>
+    <div class="card tight" id="chans">${chans.map((ch, i) => `<div class="li"><img class="ch-thumb" src="${esc(ch.thumb)}" alt=""><div class="grow t ellipsis">${esc(ch.title)}</div><button class="chip-btn" data-rm="${i}">הסרה</button></div>`).join('') || '<div class="empty"><span class="e">📺</span>עוד אין ערוצים. חפשו והוסיפו כאן למטה.</div>'}</div>
+    <div class="card">
+      <div class="row"><input class="input grow" id="q" placeholder="חיפוש ערוץ..." maxlength="60"><button class="btn small" id="qb">חיפוש</button></div>
+      <div class="chips" style="margin-top:10px">${SEARCH_TIPS.map((t) => `<button class="chip-btn" data-tip="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <div id="res"></div>
+      <div class="small muted" style="margin-top:10px;line-height:1.5">תסתכלו על הלוגו לפני שמוסיפים. רק ערוצים שהוספתם יופיעו לילד, וכל יום נכנסים מהם סרטונים חדשים.</div>
+    </div>
+    <div class="section-title">🎬 סוג הסרטונים</div>
+    <div class="card">
+      ${seg('shorts', [['all', 'הכל'], ['none', 'בלי קצרים'], ['only', 'רק קצרים (רילס)']], s.shorts || 'all')}
+      <div style="margin:6px -16px -10px">${sw('kids', !!s.kidsOnly, '👶 רק סרטונים שמסומנים "לילדים"', 'יוטיוב מסמן סרטונים שהיוצר הגדיר כתוכן לילדים')}</div>
+    </div>
+    <div class="section-title">🖼️ גודל התמונות</div>
+    <div class="card">${seg('cols', [['1', 'ענק (אחת בשורה)'], ['2', 'גדול'], ['3', 'רגיל']], s.videoColumns || 1)}</div>
+    <div class="section-title">🚫 מילים חסומות בכותרת ${Array.isArray(s.blockedWords) ? '' : '<span class="badge">ברירת מחדל</span>'}</div>
+    <div class="card">
+      <div class="chips" id="bw">${blocked.map((w, i) => `<span class="chip">${esc(w)}<button data-bw="${i}" aria-label="הסרה">✕</button></span>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><input class="input grow" id="nw" placeholder="מילה לחסימה" maxlength="30"><button class="btn small" id="addw">הוספה</button></div>
+      <button class="btn secondary small" id="resetw" style="margin-top:10px">החזרה לרשימת ברירת המחדל</button>
+    </div>`;
+  $('#vid', el).onchange = (e) => setS(c, 'videos', e.target.checked);
+  $('#kids', el).onchange = (e) => setS(c, 'kidsOnly', e.target.checked);
+  onSeg(el, 'shorts', (v) => setS(c, 'shorts', v));
+  onSeg(el, 'cols', (v) => setS(c, 'videoColumns', +v));
+  $$('[data-rm]', el).forEach((b) => b.onclick = () => { chans.splice(+b.dataset.rm, 1); setS(c, 'channels', chans); TAB.videos(c, el); });
+  const search = async (q) => {
+    if (!q) return;
+    const res = $('#res', el);
+    res.innerHTML = '<div class="spinner" style="margin:20px auto"></div>';
+    try {
+      const r = await yt({ action: 'search', q });
+      const list = r.channels || [];
+      res.innerHTML = list.length ? `<div style="margin:12px -16px 0">${list.map((x) => {
+        const has = chans.some((ch) => ch.id === x.id);
+        return `<div class="li"><img class="ch-thumb" src="${esc(x.thumb)}" alt=""><div class="grow"><div class="t ellipsis">${esc(x.title)}</div><div class="s ellipsis">${esc(x.description || '')}</div></div>
+          <button class="chip-btn ${has ? '' : 'on'}" data-add="${esc(x.id)}" ${has ? 'disabled' : ''}>${has ? '✓ נוסף' : '＋ הוספה'}</button></div>`;
+      }).join('')}</div>` : '<div class="empty">לא נמצאו ערוצים</div>';
+      $$('[data-add]', res).forEach((b) => b.onclick = async () => {
+        b.disabled = true;
+        b.textContent = '...';
+        try {
+          const rr = await yt({ action: 'resolve', id: b.dataset.add });
+          if (!rr.channel) throw { message: 'הערוץ לא נמצא' };
+          if (!chans.some((ch) => ch.id === rr.channel.id)) chans.push(rr.channel);
+          setS(c, 'channels', chans);
+          toast('נוסף: ' + rr.channel.title);
+          TAB.videos(c, el);
+        } catch (e) { b.disabled = false; b.textContent = '＋ הוספה'; toast(errText(e)); }
+      });
+    } catch (e) { res.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+  };
+  $('#qb', el).onclick = () => search($('#q', el).value.trim());
+  $('#q', el).onkeydown = (e) => { if (e.key === 'Enter') search(e.target.value.trim()); };
+  $$('[data-tip]', el).forEach((b) => b.onclick = () => { $('#q', el).value = b.dataset.tip; search(b.dataset.tip); });
+  const words = blocked.slice();
+  $$('[data-bw]', el).forEach((b) => b.onclick = () => { words.splice(+b.dataset.bw, 1); setS(c, 'blockedWords', words); TAB.videos(c, el); });
+  $('#addw', el).onclick = () => {
+    const w = $('#nw', el).value.trim();
+    if (!w) return;
+    if (!words.includes(w)) words.push(w);
+    setS(c, 'blockedWords', words);
+    TAB.videos(c, el);
+  };
+  $('#resetw', el).onclick = () => { delete s.blockedWords; scheduleSave(c); TAB.videos(c, el); };
+};
+
+// ----- משחקים ולימוד -----
+TAB.play = (c, el) => {
+  const s = c.settings;
+  const enabled = Array.isArray(s.games) ? s.games : ALL_GAME_IDS.slice();
+  const cur = curriculum();
+  const cats = cur.categories || [];
+  const chosen = s.learn?.cats || [];
+  const mic = A.micGranted();
+  el.innerHTML = `
+    <div class="card tight">${sw('gon', s.gamesOn !== false, '🎮 משחקים', 'הלחצן "משחקים" במסך של הילד')}</div>
+    <div class="card tight">${GAMES.map((g) => sw('g_' + g.id, enabled.includes(g.id), `${g.e} ${g.n}`, g.d)).join('')}</div>
+    <div class="section-title">🗣️ מילים ודיבור</div>
+    <div class="card tight">${sw('won', s.words !== false, '🗣️ מילים ודיבור', 'הלחצן "מדברים" במסך של הילד')}${WORD_GAMES.map((g) => sw('g_' + g.id, enabled.includes(g.id), `${g.e} ${g.n}`, g.d)).join('')}</div>
+    <div class="card">
+      <label class="f" style="margin-top:0">רמה</label>
+      ${seg('lvl', [['1', 'מילים'], ['2', '+ משפטים קצרים'], ['3', 'הכל']], s.learn?.level || 1)}
+      <label class="f">ניסוח המשפטים</label>
+      ${seg('gnd', [['m', '👦 בן'], ['f', '👧 בת']], s.gender || 'm')}
+      <label class="f">נושאים ${chosen.length ? '' : '<span class="badge">כולם</span>'}</label>
+      <div class="chips">${cats.map((k) => `<button class="chip-btn ${chosen.includes(k.id) ? 'on' : ''}" data-cat="${esc(k.id)}">${esc(k.emoji)} ${esc(k.title)}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:10px">${(cur.items || []).length} מילים ומשפטים מוקלטים. בלי בחירה, כל הנושאים פתוחים.</div>
+    </div>
+    <div class="card"><div class="row"><div class="grow"><b>🎤 מיקרופון בטלפון הזה</b><div class="small muted">${mic ? 'מאושר ✓ הטלפון יקשיב לילד וייתן כוכבים' : 'לא מאושר. בלי מיקרופון הילד שומע וחוזר, בלי בדיקה'}</div></div>${mic ? '' : '<button class="chip-btn on" id="mic">אישור</button>'}</div>
+      <div class="small muted" style="margin-top:8px">בטאבלט של הילד מאשרים את המיקרופון במסך "הורים" שבו.</div></div>`;
+  $('#gon', el).onchange = (e) => setS(c, 'gamesOn', e.target.checked);
+  $('#won', el).onchange = (e) => setS(c, 'words', e.target.checked);
+  [...GAMES, ...WORD_GAMES].forEach((g) => {
+    $('#g_' + g.id, el).onchange = (e) => {
+      const list = (Array.isArray(s.games) ? s.games : ALL_GAME_IDS.slice()).filter((x) => x !== g.id);
+      if (e.target.checked) list.push(g.id);
+      setS(c, 'games', list);
+    };
+  });
+  onSeg(el, 'lvl', (v) => setS(c, 'learn.level', +v));
+  onSeg(el, 'gnd', (v) => setS(c, 'gender', v));
+  $$('[data-cat]', el).forEach((b) => b.onclick = () => {
+    const list = (s.learn?.cats || []).slice();
+    const i = list.indexOf(b.dataset.cat);
+    if (i >= 0) list.splice(i, 1); else list.push(b.dataset.cat);
+    setS(c, 'learn.cats', list);
+    TAB.play(c, el);
+  });
+  if ($('#mic', el)) $('#mic', el).onclick = () => A.requestMic();
+};
+
+// ----- זמן -----
+TAB.time = (c, el) => {
+  const s = c.settings;
+  const bt = s.bedtime || { on: false, from: '19:30', to: '07:00' };
+  const used = S.st.usage_today?.[c.id] || 0;
+  const lim = s.dailyLimit || 0;
+  const skip = bt.skipDay === today();
+  el.innerHTML = `
+    <div class="card">
+      <div class="row"><div class="grow"><div class="t" style="font-weight:800">היום: ${fmtMin(used)}</div>
+      <div class="small muted">${lim ? 'מגבלה: ' + fmtMin(lim) + (extraToday(c) ? ' + ' + extraToday(c) + ' דק׳ בונוס' : '') : 'אין מגבלה יומית'}</div></div></div>
+      <div class="row wrap" style="margin-top:12px"><button class="chip-btn" data-x="15">＋15 דק׳</button><button class="chip-btn" data-x="30">＋30 דק׳</button><button class="chip-btn" data-x="60">＋שעה</button><button class="chip-btn" data-x="0">ביטול בונוס</button></div>
+    </div>
+    <div class="section-title">⏳ זמן מסך יומי</div>
+    <div class="card"><div class="chips">${[[0, 'ללא'], [30, '30 דק׳'], [45, '45 דק׳'], [60, 'שעה'], [90, 'שעה וחצי'], [120, 'שעתיים'], [180, '3 שעות']].map(([v, l]) => `<button class="chip-btn ${lim === v ? 'on' : ''}" data-lim="${v}">${l}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:10px">כשנגמר הזמן, הילד רואה מסך "נגמר הזמן להיום" עם הדמות ישנה. הספירה משותפת לכל המכשירים של הילד.</div></div>
+    <div class="section-title">🌙 שעת שינה</div>
+    <div class="card">
+      <div style="margin:-10px -16px 0">${sw('bon', bt.on, 'שעת שינה פעילה', 'בשעות האלה המכשיר מציג "לילה טוב"')}</div>
+      <div class="row" style="margin-top:10px"><div class="grow"><label class="f">מ-</label><input class="input" type="time" id="bf" value="${esc(bt.from)}"></div><div class="grow"><label class="f">עד</label><input class="input" type="time" id="bto" value="${esc(bt.to)}"></div></div>
+      <button class="btn secondary small" id="skip" style="margin-top:12px">${skip ? '↩ החזרת שעת השינה להיום' : '🎉 ביטול שעת השינה להיום בלבד'}</button>
+    </div>
+    <div class="section-title">👀 הפסקה לעיניים</div>
+    <div class="card"><div class="chips">${[[0, 'ללא'], [15, 'כל 15 דק׳'], [20, 'כל 20 דק׳'], [30, 'כל 30 דק׳'], [45, 'כל 45 דק׳']].map(([v, l]) => `<button class="chip-btn ${(s.breakEvery || 0) === v ? 'on' : ''}" data-brk="${v}">${l}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:10px">אחרי זמן רצוף, הפסקה של 2 דקות עם תרגיל קטן לעיניים.</div></div>`;
+  $$('[data-x]', el).forEach((b) => b.onclick = async () => {
+    try {
+      const r = await rpc('give_extra', { p_token: token(), p_child_id: c.id, p_day: today(), p_minutes: +b.dataset.x });
+      Object.assign(c, r);
+      toast(+b.dataset.x ? 'נוסף ✓' : 'בוטל ✓');
+      TAB.time(c, el);
+    } catch (e) { toast(errText(e)); }
+  });
+  $$('[data-lim]', el).forEach((b) => b.onclick = () => { setS(c, 'dailyLimit', +b.dataset.lim); TAB.time(c, el); });
+  $$('[data-brk]', el).forEach((b) => b.onclick = () => { setS(c, 'breakEvery', +b.dataset.brk); TAB.time(c, el); });
+  const saveBt = () => setS(c, 'bedtime', Object.assign({}, s.bedtime || {}, { on: $('#bon', el).checked, from: $('#bf', el).value || '19:30', to: $('#bto', el).value || '07:00' }));
+  $('#bon', el).onchange = saveBt;
+  $('#bf', el).onchange = saveBt;
+  $('#bto', el).onchange = saveBt;
+  $('#skip', el).onclick = () => {
+    const b = Object.assign({ on: false, from: '19:30', to: '07:00' }, s.bedtime || {});
+    b.skipDay = skip ? '' : today();
+    setS(c, 'bedtime', b);
+    TAB.time(c, el);
+  };
+};
+
+// ----- פרופיל -----
+TAB.profile = (c, el) => {
+  const years = [];
+  for (let y = new Date().getFullYear(); y >= new Date().getFullYear() - 14; y--) years.push(y);
+  el.innerHTML = `<div class="card">
+      <div class="center">${avatar(c, 'lg')}</div>
+      <label class="f">שם</label><input class="input" id="nm" value="${esc(c.name)}" maxlength="24">
+      <label class="f">דמות</label><div class="emoji-grid">${AVATARS.map((a) => `<button data-a="${a}" class="${a === c.avatar ? 'on' : ''}">${a}</button>`).join('')}</div>
+      <label class="f">צבע</label><div class="swatches">${COLORS.map((x) => `<button data-c="${x}" style="background:${x}" class="${x === c.color ? 'on' : ''}"></button>`).join('')}</div>
+      <label class="f">שנת לידה</label><select class="input" id="by"><option value="">לא צוין</option>${years.map((y) => `<option ${y === c.birth_year ? 'selected' : ''}>${y}</option>`).join('')}</select>
+    </div>
+    <button class="btn danger" id="del">מחיקת הפרופיל של ${esc(c.name)}</button>`;
+  $('#nm', el).onchange = (e) => { const v = e.target.value.trim(); if (v) { c.name = v; scheduleSave(c); topbar({ title: `${esc(c.avatar)} ${esc(c.name)}`, sub: esc(ageText(c)), back: true }); } };
+  $$('[data-a]', el).forEach((b) => b.onclick = () => { c.avatar = b.dataset.a; scheduleSave(c); render(); });
+  $$('[data-c]', el).forEach((b) => b.onclick = () => { c.color = b.dataset.c; scheduleSave(c); render(); });
+  $('#by', el).onchange = (e) => { c.birth_year = e.target.value ? +e.target.value : null; scheduleSave(c); };
+  $('#del', el).onclick = async () => {
+    if (await confirmBox(`למחוק את ${c.name}?`, 'כל ההגדרות וההיסטוריה של הילד יימחקו. אי אפשר לבטל.', 'מחיקה', true)) {
+      try { await rpc('delete_child', { p_token: token(), p_child_id: c.id }); toast('נמחק'); await refresh(true); replace('home'); }
+      catch (e) { toast(errText(e)); }
+    }
+  };
+};
+
+// ---------- המשפחה והגדרות ----------
+VIEWS.family = () => {
+  const st = S.st;
+  const boot = (() => { try { return JSON.parse(A.boot()); } catch (e) { return S.boot; } })();
+  topbar({ title: '⚙️ המשפחה', back: true });
+  app().innerHTML = `
+    <div class="card"><label class="f" style="margin-top:0">שם המשפחה</label>
+      <div class="row"><input class="input grow" id="fn" value="${esc(st.family?.name)}" maxlength="40"><button class="btn small" id="sfn">שמירה</button></div></div>
+    <div class="section-title">👥 הורים</div>
+    <div class="card tight">${(st.parents || []).map((p) => `<div class="li"><div style="font-size:26px">🧑</div><div class="grow"><div class="t">${esc(p.name)}${p.id === st.me?.id ? ' <span class="badge">אני</span>' : ''}</div><div class="s">נראה ${ago(p.last_seen)}</div></div></div>`).join('')}</div>
+    <button class="btn secondary" id="addp">＋ הוספת הורה</button>
+    <div class="section-title">🔢 קוד הורים</div>
+    <div class="card"><div class="row"><input class="input code-input grow" id="p1" type="password" inputmode="numeric" maxlength="8" placeholder="קוד חדש"></div>
+      <div class="row" style="margin-top:10px"><input class="input code-input grow" id="p2" type="password" inputmode="numeric" maxlength="8" placeholder="שוב"></div>
+      <button class="btn small" id="sp" style="margin-top:12px">החלפת קוד</button>
+      <div class="small muted" style="margin-top:8px">הקוד מתעדכן בכל המכשירים של המשפחה תוך דקה.</div></div>
+    ${WEB() ? webInstallCard() : `<div class="section-title">📱 הטלפון הזה</div>
+    <div class="card tight">
+      ${sw('lock', boot.kidLock, '🔒 נעילת מסך במצב ילד', 'הילד לא יכול לצאת מ"הטלוויזיה שלי"')}
+      <div class="li"><div class="grow"><div class="t">🎤 מיקרופון</div><div class="s">${boot.mic ? 'מאושר ✓' : 'לא מאושר'}</div></div>${boot.mic ? '' : '<button class="chip-btn on" id="mic">אישור</button>'}</div>
+      <div class="li click" id="sec"><div class="grow"><div class="t">🛡️ "בקש קוד לפני ביטול הצמדה"</div><div class="s">מומלץ להפעיל בהגדרות הטלפון: אבטחה ← הצמדת אפליקציה</div></div><span class="muted">›</span></div>
+      ${boot.isOwner ? '<div class="li click" id="apps"><div class="grow"><div class="t">📲 אפליקציות מותרות</div><div class="s">מצב Device Owner</div></div><span class="muted">›</span></div>' : ''}
+    </div>`}
+    ${boot.fromKid ? '<button class="btn" id="kid">↩ חזרה לילד</button><button class="btn secondary" id="exit">🚪 יציאה ממצב ילד</button>' : ''}
+    <div class="section-title">🔐 קוד שחזור</div>
+    <div class="card"><div class="small muted" style="line-height:1.6">אם תחליפו טלפון, הקוד הזה מחזיר את הגישה למשפחה. שמרו אותו במקום בטוח ואל תשלחו אותו לאף אחד.</div>
+      <div id="rc" class="hidden" style="direction:ltr;font-family:monospace;background:#F4EFFA;border-radius:14px;padding:12px;margin-top:10px;word-break:break-all;font-size:13px">${esc(token())}</div>
+      <div class="row" style="margin-top:10px"><button class="btn secondary small grow" id="show">👁️ הצגה</button><button class="btn secondary small grow" id="cpy">📋 העתקה</button></div></div>
+    <div class="section-title">ℹ️ על האפליקציה</div>
+    <div class="card small muted" style="line-height:1.7">${WEB() ? 'גרסת דפדפן' : 'גרסה ' + esc(boot.version)} · מסונכרן לענן<br>
+      סרטונים מגיעים רק מהערוצים שאישרתם. הקלטות המיקרופון לא נשמרות ולא נשלחות.</div>
+    <button class="btn danger" id="delf" style="margin-top:10px">מחיקת המשפחה כולה</button>`;
+  $('#sfn').onclick = async () => {
+    try { await rpc('set_family', { p_token: token(), p_name: $('#fn').value.trim(), p_pin_salt: null, p_pin_hash: null }); toast('נשמר ✓'); refresh(true); }
+    catch (e) { toast(errText(e)); }
+  };
+  $('#addp').onclick = () => showCode('parent');
+  $('#sp').onclick = async () => {
+    const a = $('#p1').value, b = $('#p2').value;
+    if (!/^\d{4,8}$/.test(a)) return toast('4 עד 8 ספרות');
+    if (a !== b) return toast('הקודים לא זהים');
+    const h = JSON.parse(A.hashPin(a));
+    try { await rpc('set_family', { p_token: token(), p_name: null, p_pin_salt: h.salt, p_pin_hash: h.hash }); toast('הקוד הוחלף ✓'); $('#p1').value = $('#p2').value = ''; }
+    catch (e) { toast(errText(e)); }
+  };
+  if ($('#lock')) $('#lock').onchange = (e) => A.setKidLock(e.target.checked);
+  if ($('#mic')) $('#mic').onclick = () => A.requestMic();
+  if ($('#sec')) $('#sec').onclick = () => A.openSecurity();
+  if ($('#logout')) $('#logout').onclick = async () => {
+    if (!(await confirmBox('להתנתק בדפדפן הזה?', 'המשפחה נשארת כמו שהיא. כדי לחזור תצטרכו קוד הורה חדש או את קוד השחזור.', 'התנתקות', true))) return;
+    A.disconnect(); S.boot.parentToken = null; S.st = null; replace('onboard');
+  };
+  if ($('#apps')) $('#apps').onclick = () => go('apps');
+  if ($('#kid')) $('#kid').onclick = () => A.close();
+  if ($('#exit')) $('#exit').onclick = () => A.exitKidMode();
+  $('#show').onclick = () => $('#rc').classList.toggle('hidden');
+  $('#cpy').onclick = () => { A.copy(token()); toast('הועתק ✓'); };
+  $('#delf').onclick = async () => {
+    if (!(await confirmBox('למחוק את כל המשפחה?', 'כל הילדים, המכשירים וההיסטוריה יימחקו מהענן. אי אפשר לבטל.', 'מחיקה סופית', true))) return;
+    try {
+      await rpc('delete_family', { p_token: token(), p_confirm: 'DELETE' });
+      A.disconnect();
+      S.boot.parentToken = S.boot.deviceToken = null;
+      S.st = null;
+      replace('onboard');
+      toast('המשפחה נמחקה');
+    } catch (e) { toast(errText(e)); }
+  };
+};
+
+function webInstallCard() {
+  const standalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+  return `<div class="section-title">📲 הדפדפן הזה</div>
+    <div class="card tight">
+      ${standalone ? '' : `<div class="li"><div style="font-size:26px">🏠</div><div class="grow"><div class="t">הוספה למסך הבית</div>
+        <div class="s" style="line-height:1.6">בספארי: כפתור השיתוף <b>⬆︎</b> ← "הוספה למסך הבית". תקבלו סמל כמו של אפליקציה.</div></div></div>`}
+      <div class="li click" id="logout"><div style="font-size:26px">🚪</div><div class="grow"><div class="t">התנתקות מהדפדפן הזה</div><div class="s">המשפחה לא נמחקת</div></div><span class="muted">›</span></div>
+    </div>`;
+}
+
+VIEWS.apps = () => {
+  topbar({ title: '📲 אפליקציות מותרות', back: true });
+  let list = [];
+  try { list = JSON.parse(A.apps()); } catch (e) {}
+  list.sort((a, b) => a.label.localeCompare(b.label));
+  app().innerHTML = `<div class="card tight">${list.map((x, i) => sw('ap' + i, x.on, esc(x.label))).join('')}</div>`;
+  list.forEach((x, i) => ($('#ap' + i).onchange = (e) => A.setAppAllowed(x.pkg, e.target.checked)));
+};
+
+// ---------------- התחלה ----------------
+function start() {
+  try { S.boot = JSON.parse(A.boot()); } catch (e) { app().innerHTML = '<div class="empty">שגיאה בטעינה</div>'; return; }
+  if (S.boot.parentToken) { replace('home'); }
+  else if (S.boot.deviceToken) replace('device');
+  else replace('onboard');
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && S.boot.parentToken && cur() === 'home' && !$('.scrim')) refresh(true);
+  }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && S.boot.parentToken && cur() === 'home' && !$('.scrim')) refresh(true);
+  });
+}
+start();

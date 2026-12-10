@@ -1,0 +1,1808 @@
+{
+ "version": 1,
+ "categories": [
+  {
+   "id": "family",
+   "title": "משפחה",
+   "emoji": "👨‍👩‍👧",
+   "count": 7
+  },
+  {
+   "id": "food",
+   "title": "אוכל",
+   "emoji": "🍎",
+   "count": 17
+  },
+  {
+   "id": "animals",
+   "title": "חיות",
+   "emoji": "🐶",
+   "count": 20
+  },
+  {
+   "id": "sounds",
+   "title": "מה החיות אומרות",
+   "emoji": "🐮",
+   "count": 8
+  },
+  {
+   "id": "colors",
+   "title": "צבעים",
+   "emoji": "🎨",
+   "count": 10
+  },
+  {
+   "id": "numbers",
+   "title": "מספרים",
+   "emoji": "🔢",
+   "count": 10
+  },
+  {
+   "id": "body",
+   "title": "הגוף שלי",
+   "emoji": "👃",
+   "count": 10
+  },
+  {
+   "id": "clothes",
+   "title": "בגדים",
+   "emoji": "👕",
+   "count": 8
+  },
+  {
+   "id": "vehicles",
+   "title": "תחבורה",
+   "emoji": "🚗",
+   "count": 11
+  },
+  {
+   "id": "home",
+   "title": "בבית",
+   "emoji": "🏠",
+   "count": 16
+  },
+  {
+   "id": "nature",
+   "title": "בחוץ",
+   "emoji": "🌳",
+   "count": 10
+  },
+  {
+   "id": "feelings",
+   "title": "רגשות",
+   "emoji": "😊",
+   "count": 7
+  },
+  {
+   "id": "polite",
+   "title": "מילים יפות",
+   "emoji": "🙏",
+   "count": 10
+  },
+  {
+   "id": "needs",
+   "title": "אני רוצה...",
+   "emoji": "🗣️",
+   "count": 24
+  },
+  {
+   "id": "tongue",
+   "title": "אתגר דיבור",
+   "emoji": "👅",
+   "count": 15
+  }
+ ],
+ "items": [
+  {
+   "id": "ima",
+   "cat": "family",
+   "he": "אמא",
+   "tts": "אִמָּא",
+   "emoji": "👩",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "aba",
+   "cat": "family",
+   "he": "אבא",
+   "tts": "אַבָּא",
+   "emoji": "👨",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "saba",
+   "cat": "family",
+   "he": "סבא",
+   "tts": "סַבָּא",
+   "emoji": "👴",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "savta",
+   "cat": "family",
+   "he": "סבתא",
+   "tts": "סַבְתָּא",
+   "emoji": "👵",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "baby",
+   "cat": "family",
+   "he": "תינוק",
+   "tts": "תִּינוֹק",
+   "emoji": "👶",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "ach",
+   "cat": "family",
+   "he": "אח",
+   "tts": "אָח",
+   "emoji": "👦",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "achot",
+   "cat": "family",
+   "he": "אחות",
+   "tts": "אָחוֹת",
+   "emoji": "👧",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "water",
+   "cat": "food",
+   "he": "מים",
+   "tts": "מַיִם",
+   "emoji": "💧",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "milk",
+   "cat": "food",
+   "he": "חלב",
+   "tts": "חָלָב",
+   "emoji": "🥛",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "bread",
+   "cat": "food",
+   "he": "לחם",
+   "tts": "לֶחֶם",
+   "emoji": "🍞",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "apple",
+   "cat": "food",
+   "he": "תפוח",
+   "tts": "תַּפּוּחַ",
+   "emoji": "🍎",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "banana",
+   "cat": "food",
+   "he": "בננה",
+   "tts": "בָּנָנָה",
+   "emoji": "🍌",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "grapes",
+   "cat": "food",
+   "he": "ענבים",
+   "tts": "עֲנָבִים",
+   "emoji": "🍇",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "strawberry",
+   "cat": "food",
+   "he": "תות",
+   "tts": "תּוּת",
+   "emoji": "🍓",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "carrot",
+   "cat": "food",
+   "he": "גזר",
+   "tts": "גֶּזֶר",
+   "emoji": "🥕",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "egg",
+   "cat": "food",
+   "he": "ביצה",
+   "tts": "בֵּיצָה",
+   "emoji": "🥚",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "cheese",
+   "cat": "food",
+   "he": "גבינה",
+   "tts": "גְּבִינָה",
+   "emoji": "🧀",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "cake",
+   "cat": "food",
+   "he": "עוגה",
+   "tts": "עוּגָה",
+   "emoji": "🍰",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "icecream",
+   "cat": "food",
+   "he": "גלידה",
+   "tts": "גְּלִידָה",
+   "emoji": "🍦",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "pizza",
+   "cat": "food",
+   "he": "פיצה",
+   "tts": "פִּיצָה",
+   "emoji": "🍕",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "cookie",
+   "cat": "food",
+   "he": "עוגייה",
+   "tts": "עוּגִיָּה",
+   "emoji": "🍪",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "corn",
+   "cat": "food",
+   "he": "תירס",
+   "tts": "תִּירָס",
+   "emoji": "🌽",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "watermelon",
+   "cat": "food",
+   "he": "אבטיח",
+   "tts": "אֲבַטִּיחַ",
+   "emoji": "🍉",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "chocolate",
+   "cat": "food",
+   "he": "שוקולד",
+   "tts": "שׁוֹקוֹלָד",
+   "emoji": "🍫",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "dog",
+   "cat": "animals",
+   "he": "כלב",
+   "tts": "כֶּלֶב",
+   "emoji": "🐶",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "cat",
+   "cat": "animals",
+   "he": "חתול",
+   "tts": "חָתוּל",
+   "emoji": "🐱",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "cow",
+   "cat": "animals",
+   "he": "פרה",
+   "tts": "פָּרָה",
+   "emoji": "🐮",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "horse",
+   "cat": "animals",
+   "he": "סוס",
+   "tts": "סוּס",
+   "emoji": "🐴",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "rooster",
+   "cat": "animals",
+   "he": "תרנגול",
+   "tts": "תַּרְנְגוֹל",
+   "emoji": "🐓",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "bird",
+   "cat": "animals",
+   "he": "ציפור",
+   "tts": "צִפּוֹר",
+   "emoji": "🐦",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "fish",
+   "cat": "animals",
+   "he": "דג",
+   "tts": "דָּג",
+   "emoji": "🐟",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "elephant",
+   "cat": "animals",
+   "he": "פיל",
+   "tts": "פִּיל",
+   "emoji": "🐘",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "lion",
+   "cat": "animals",
+   "he": "אריה",
+   "tts": "אַרְיֵה",
+   "emoji": "🦁",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "monkey",
+   "cat": "animals",
+   "he": "קוף",
+   "tts": "קוֹף",
+   "emoji": "🐒",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "rabbit",
+   "cat": "animals",
+   "he": "ארנב",
+   "tts": "אַרְנָב",
+   "emoji": "🐰",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "frog",
+   "cat": "animals",
+   "he": "צפרדע",
+   "tts": "צְפַרְדֵּעַ",
+   "emoji": "🐸",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "bear",
+   "cat": "animals",
+   "he": "דוב",
+   "tts": "דּוֹב",
+   "emoji": "🐻",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "snake",
+   "cat": "animals",
+   "he": "נחש",
+   "tts": "נָחָשׁ",
+   "emoji": "🐍",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "butterfly",
+   "cat": "animals",
+   "he": "פרפר",
+   "tts": "פַּרְפַּר",
+   "emoji": "🦋",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "giraffe",
+   "cat": "animals",
+   "he": "ג'ירפה",
+   "tts": "גִ'ירָפָה",
+   "emoji": "🦒",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "zebra",
+   "cat": "animals",
+   "he": "זברה",
+   "tts": "זֶבְּרָה",
+   "emoji": "🦓",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "turtle",
+   "cat": "animals",
+   "he": "צב",
+   "tts": "צָב",
+   "emoji": "🐢",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "duck",
+   "cat": "animals",
+   "he": "ברווז",
+   "tts": "בַּרְוָז",
+   "emoji": "🦆",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "sheep",
+   "cat": "animals",
+   "he": "כבשה",
+   "tts": "כִּבְשָׂה",
+   "emoji": "🐑",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "red",
+   "cat": "colors",
+   "he": "אדום",
+   "tts": "אָדוֹם",
+   "emoji": "🔴",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "blue",
+   "cat": "colors",
+   "he": "כחול",
+   "tts": "כָּחוֹל",
+   "emoji": "🔵",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "yellow",
+   "cat": "colors",
+   "he": "צהוב",
+   "tts": "צָהוֹב",
+   "emoji": "🟡",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "green",
+   "cat": "colors",
+   "he": "ירוק",
+   "tts": "יָרוֹק",
+   "emoji": "🟢",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "orange",
+   "cat": "colors",
+   "he": "כתום",
+   "tts": "כָּתוֹם",
+   "emoji": "🟠",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "purple",
+   "cat": "colors",
+   "he": "סגול",
+   "tts": "סָגוֹל",
+   "emoji": "🟣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "pink",
+   "cat": "colors",
+   "he": "ורוד",
+   "tts": "וָרוֹד",
+   "emoji": "💗",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "white",
+   "cat": "colors",
+   "he": "לבן",
+   "tts": "לָבָן",
+   "emoji": "⚪",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "black",
+   "cat": "colors",
+   "he": "שחור",
+   "tts": "שָׁחוֹר",
+   "emoji": "⚫",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "brown",
+   "cat": "colors",
+   "he": "חום",
+   "tts": "חוּם",
+   "emoji": "🟤",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n1",
+   "cat": "numbers",
+   "he": "אחת",
+   "tts": "אַחַת",
+   "emoji": "1️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n2",
+   "cat": "numbers",
+   "he": "שתיים",
+   "tts": "שְׁתַּיִם",
+   "emoji": "2️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n3",
+   "cat": "numbers",
+   "he": "שלוש",
+   "tts": "שָׁלוֹשׁ",
+   "emoji": "3️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n4",
+   "cat": "numbers",
+   "he": "ארבע",
+   "tts": "אַרְבַּע",
+   "emoji": "4️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n5",
+   "cat": "numbers",
+   "he": "חמש",
+   "tts": "חָמֵשׁ",
+   "emoji": "5️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n6",
+   "cat": "numbers",
+   "he": "שש",
+   "tts": "שֵׁשׁ",
+   "emoji": "6️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n7",
+   "cat": "numbers",
+   "he": "שבע",
+   "tts": "שֶׁבַע",
+   "emoji": "7️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n8",
+   "cat": "numbers",
+   "he": "שמונה",
+   "tts": "שְׁמוֹנֶה",
+   "emoji": "8️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n9",
+   "cat": "numbers",
+   "he": "תשע",
+   "tts": "תֵּשַׁע",
+   "emoji": "9️⃣",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "n10",
+   "cat": "numbers",
+   "he": "עשר",
+   "tts": "עֶשֶׂר",
+   "emoji": "🔟",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "eyes",
+   "cat": "body",
+   "he": "עיניים",
+   "tts": "עֵינַיִם",
+   "emoji": "👀",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "nose",
+   "cat": "body",
+   "he": "אף",
+   "tts": "אַף",
+   "emoji": "👃",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "mouth",
+   "cat": "body",
+   "he": "פה",
+   "tts": "פֶּה",
+   "emoji": "👄",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "ear",
+   "cat": "body",
+   "he": "אוזן",
+   "tts": "אוֹזֶן",
+   "emoji": "👂",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "hand",
+   "cat": "body",
+   "he": "יד",
+   "tts": "יָד",
+   "emoji": "✋",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "leg",
+   "cat": "body",
+   "he": "רגל",
+   "tts": "רֶגֶל",
+   "emoji": "🦵",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "teeth",
+   "cat": "body",
+   "he": "שיניים",
+   "tts": "שִׁנַּיִם",
+   "emoji": "🦷",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "tongue_w",
+   "cat": "body",
+   "he": "לשון",
+   "tts": "לָשׁוֹן",
+   "emoji": "👅",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "hair",
+   "cat": "body",
+   "he": "שיער",
+   "tts": "שֵׂעָר",
+   "emoji": "💇",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "finger",
+   "cat": "body",
+   "he": "אצבע",
+   "tts": "אֶצְבַּע",
+   "emoji": "👆",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "shirt",
+   "cat": "clothes",
+   "he": "חולצה",
+   "tts": "חוּלְצָה",
+   "emoji": "👕",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "pants",
+   "cat": "clothes",
+   "he": "מכנסיים",
+   "tts": "מִכְנָסַיִם",
+   "emoji": "👖",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "shoes",
+   "cat": "clothes",
+   "he": "נעליים",
+   "tts": "נַעֲלַיִם",
+   "emoji": "👟",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "socks",
+   "cat": "clothes",
+   "he": "גרביים",
+   "tts": "גַּרְבַּיִם",
+   "emoji": "🧦",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "hat",
+   "cat": "clothes",
+   "he": "כובע",
+   "tts": "כּוֹבַע",
+   "emoji": "🧢",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "dress",
+   "cat": "clothes",
+   "he": "שמלה",
+   "tts": "שִׂמְלָה",
+   "emoji": "👗",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "coat",
+   "cat": "clothes",
+   "he": "מעיל",
+   "tts": "מְעִיל",
+   "emoji": "🧥",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "glasses",
+   "cat": "clothes",
+   "he": "משקפיים",
+   "tts": "מִשְׁקָפַיִם",
+   "emoji": "👓",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "car",
+   "cat": "vehicles",
+   "he": "מכונית",
+   "tts": "מְכוֹנִית",
+   "emoji": "🚗",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "bus",
+   "cat": "vehicles",
+   "he": "אוטובוס",
+   "tts": "אוֹטוֹבּוּס",
+   "emoji": "🚌",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "train",
+   "cat": "vehicles",
+   "he": "רכבת",
+   "tts": "רַכֶּבֶת",
+   "emoji": "🚂",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "plane",
+   "cat": "vehicles",
+   "he": "מטוס",
+   "tts": "מָטוֹס",
+   "emoji": "✈️",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "bike",
+   "cat": "vehicles",
+   "he": "אופניים",
+   "tts": "אוֹפַנַּיִם",
+   "emoji": "🚲",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "truck",
+   "cat": "vehicles",
+   "he": "משאית",
+   "tts": "מַשָּׂאִית",
+   "emoji": "🚚",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "ship",
+   "cat": "vehicles",
+   "he": "אונייה",
+   "tts": "אוֹנִיָּה",
+   "emoji": "🚢",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "helicopter",
+   "cat": "vehicles",
+   "he": "מסוק",
+   "tts": "מַסּוֹק",
+   "emoji": "🚁",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "tractor",
+   "cat": "vehicles",
+   "he": "טרקטור",
+   "tts": "טְרַקְטוֹר",
+   "emoji": "🚜",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "ambulance",
+   "cat": "vehicles",
+   "he": "אמבולנס",
+   "tts": "אַמְבּוּלַנְס",
+   "emoji": "🚑",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "motorcycle",
+   "cat": "vehicles",
+   "he": "אופנוע",
+   "tts": "אוֹפַנּוֹעַ",
+   "emoji": "🏍️",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "house",
+   "cat": "home",
+   "he": "בית",
+   "tts": "בַּיִת",
+   "emoji": "🏠",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "bed",
+   "cat": "home",
+   "he": "מיטה",
+   "tts": "מִיטָּה",
+   "emoji": "🛏️",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "chair",
+   "cat": "home",
+   "he": "כיסא",
+   "tts": "כִּסֵּא",
+   "emoji": "🪑",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "door",
+   "cat": "home",
+   "he": "דלת",
+   "tts": "דֶּלֶת",
+   "emoji": "🚪",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "cup",
+   "cat": "home",
+   "he": "כוס",
+   "tts": "כּוֹס",
+   "emoji": "🥤",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "plate",
+   "cat": "home",
+   "he": "צלחת",
+   "tts": "צַלַּחַת",
+   "emoji": "🍽️",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "spoon",
+   "cat": "home",
+   "he": "כפית",
+   "tts": "כַּפִּית",
+   "emoji": "🥄",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "key",
+   "cat": "home",
+   "he": "מפתח",
+   "tts": "מַפְתֵּחַ",
+   "emoji": "🔑",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "book",
+   "cat": "home",
+   "he": "ספר",
+   "tts": "סֵפֶר",
+   "emoji": "📖",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "ball",
+   "cat": "home",
+   "he": "כדור",
+   "tts": "כַּדּוּר",
+   "emoji": "⚽",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "teddy",
+   "cat": "home",
+   "he": "דובי",
+   "tts": "דּוּבִּי",
+   "emoji": "🧸",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "bath",
+   "cat": "home",
+   "he": "אמבטיה",
+   "tts": "אַמְבַּטְיָה",
+   "emoji": "🛁",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "toothbrush",
+   "cat": "home",
+   "he": "מברשת שיניים",
+   "tts": "מִבְרֶשֶׁת שִׁנַּיִם",
+   "emoji": "🪥",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "clock",
+   "cat": "home",
+   "he": "שעון",
+   "tts": "שָׁעוֹן",
+   "emoji": "⏰",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "tv",
+   "cat": "home",
+   "he": "טלוויזיה",
+   "tts": "טֵלֵוִיזְיָה",
+   "emoji": "📺",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "umbrella",
+   "cat": "home",
+   "he": "מטרייה",
+   "tts": "מִטְרִיָּה",
+   "emoji": "☂️",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "sun",
+   "cat": "nature",
+   "he": "שמש",
+   "tts": "שֶׁמֶשׁ",
+   "emoji": "☀️",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "moon",
+   "cat": "nature",
+   "he": "ירח",
+   "tts": "יָרֵחַ",
+   "emoji": "🌙",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "star",
+   "cat": "nature",
+   "he": "כוכב",
+   "tts": "כּוֹכָב",
+   "emoji": "⭐",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "cloud",
+   "cat": "nature",
+   "he": "ענן",
+   "tts": "עָנָן",
+   "emoji": "☁️",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "rain",
+   "cat": "nature",
+   "he": "גשם",
+   "tts": "גֶּשֶׁם",
+   "emoji": "🌧️",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "flower",
+   "cat": "nature",
+   "he": "פרח",
+   "tts": "פֶּרַח",
+   "emoji": "🌸",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "tree",
+   "cat": "nature",
+   "he": "עץ",
+   "tts": "עֵץ",
+   "emoji": "🌳",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "rainbow",
+   "cat": "nature",
+   "he": "קשת",
+   "tts": "קֶשֶׁת",
+   "emoji": "🌈",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "sea",
+   "cat": "nature",
+   "he": "ים",
+   "tts": "יָם",
+   "emoji": "🌊",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "snow",
+   "cat": "nature",
+   "he": "שלג",
+   "tts": "שֶׁלֶג",
+   "emoji": "❄️",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "happy",
+   "cat": "feelings",
+   "he": "שמח",
+   "tts": "שָׂמֵחַ",
+   "emoji": "😀",
+   "level": 1,
+   "kind": "word",
+   "he_f": "שמחה",
+   "tts_f": "שְׂמֵחָה"
+  },
+  {
+   "id": "sad",
+   "cat": "feelings",
+   "he": "עצוב",
+   "tts": "עָצוּב",
+   "emoji": "😢",
+   "level": 1,
+   "kind": "word",
+   "he_f": "עצובה",
+   "tts_f": "עֲצוּבָה"
+  },
+  {
+   "id": "angry",
+   "cat": "feelings",
+   "he": "כועס",
+   "tts": "כּוֹעֵס",
+   "emoji": "😠",
+   "level": 1,
+   "kind": "word",
+   "he_f": "כועסת",
+   "tts_f": "כּוֹעֶסֶת"
+  },
+  {
+   "id": "tired",
+   "cat": "feelings",
+   "he": "עייף",
+   "tts": "עָיֵף",
+   "emoji": "😴",
+   "level": 1,
+   "kind": "word",
+   "he_f": "עייפה",
+   "tts_f": "עֲיֵפָה"
+  },
+  {
+   "id": "scared",
+   "cat": "feelings",
+   "he": "מפחד",
+   "tts": "מְפַחֵד",
+   "emoji": "😨",
+   "level": 1,
+   "kind": "word",
+   "he_f": "מפחדת",
+   "tts_f": "מְפַחֶדֶת"
+  },
+  {
+   "id": "surprised",
+   "cat": "feelings",
+   "he": "מופתע",
+   "tts": "מוּפְתָּע",
+   "emoji": "😮",
+   "level": 2,
+   "kind": "word",
+   "he_f": "מופתעת",
+   "tts_f": "מוּפְתַּעַת"
+  },
+  {
+   "id": "loving",
+   "cat": "feelings",
+   "he": "אוהב",
+   "tts": "אוֹהֵב",
+   "emoji": "🥰",
+   "level": 1,
+   "kind": "word",
+   "he_f": "אוהבת",
+   "tts_f": "אוֹהֶבֶת"
+  },
+  {
+   "id": "thanks",
+   "cat": "polite",
+   "he": "תודה",
+   "tts": "תּוֹדָה",
+   "emoji": "🙏",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "please",
+   "cat": "polite",
+   "he": "בבקשה",
+   "tts": "בְּבַקָּשָׁה",
+   "emoji": "🤲",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "sorry",
+   "cat": "polite",
+   "he": "סליחה",
+   "tts": "סְלִיחָה",
+   "emoji": "😔",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "hello",
+   "cat": "polite",
+   "he": "שלום",
+   "tts": "שָׁלוֹם",
+   "emoji": "👋",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "morning",
+   "cat": "polite",
+   "he": "בוקר טוב",
+   "tts": "בּוֹקֶר טוֹב",
+   "emoji": "🌞",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "night",
+   "cat": "polite",
+   "he": "לילה טוב",
+   "tts": "לַיְלָה טוֹב",
+   "emoji": "🌙",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "yes",
+   "cat": "polite",
+   "he": "כן",
+   "tts": "כֵּן",
+   "emoji": "👍",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "no",
+   "cat": "polite",
+   "he": "לא",
+   "tts": "לֹא",
+   "emoji": "👎",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "more",
+   "cat": "polite",
+   "he": "עוד",
+   "tts": "עוֹד",
+   "emoji": "➕",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "bye",
+   "cat": "polite",
+   "he": "להתראות",
+   "tts": "לְהִתְרָאוֹת",
+   "emoji": "👋",
+   "level": 2,
+   "kind": "word"
+  },
+  {
+   "id": "s_water",
+   "cat": "needs",
+   "he": "אני רוצה מים",
+   "tts": "אֲנִי רוֹצֶה מַיִם",
+   "emoji": "💧",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני רוצה מים",
+   "tts_f": "אֲנִי רוֹצָה מַיִם"
+  },
+  {
+   "id": "s_hungry",
+   "cat": "needs",
+   "he": "אני רעב",
+   "tts": "אֲנִי רָעֵב",
+   "emoji": "🍽️",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני רעבה",
+   "tts_f": "אֲנִי רְעֵבָה"
+  },
+  {
+   "id": "s_thirsty",
+   "cat": "needs",
+   "he": "אני צמא",
+   "tts": "אֲנִי צָמֵא",
+   "emoji": "🥤",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני צמאה",
+   "tts_f": "אֲנִי צְמֵאָה"
+  },
+  {
+   "id": "s_tired",
+   "cat": "needs",
+   "he": "אני עייף",
+   "tts": "אֲנִי עָיֵף",
+   "emoji": "😴",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני עייפה",
+   "tts_f": "אֲנִי עֲיֵפָה"
+  },
+  {
+   "id": "s_play",
+   "cat": "needs",
+   "he": "אני רוצה לשחק",
+   "tts": "אֲנִי רוֹצֶה לְשַׂחֵק",
+   "emoji": "🧸",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני רוצה לשחק",
+   "tts_f": "אֲנִי רוֹצָה לְשַׂחֵק"
+  },
+  {
+   "id": "s_toilet",
+   "cat": "needs",
+   "he": "אני צריך לשירותים",
+   "tts": "אֲנִי צָרִיךְ לַשֵּׁירוּתִים",
+   "emoji": "🚽",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני צריכה לשירותים",
+   "tts_f": "אֲנִי צְרִיכָה לַשֵּׁירוּתִים"
+  },
+  {
+   "id": "s_cold",
+   "cat": "needs",
+   "he": "קר לי",
+   "tts": "קַר לִי",
+   "emoji": "🥶",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_hot",
+   "cat": "needs",
+   "he": "חם לי",
+   "tts": "חַם לִי",
+   "emoji": "🥵",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_hurts",
+   "cat": "needs",
+   "he": "כואב לי",
+   "tts": "כּוֹאֵב לִי",
+   "emoji": "🤕",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_help",
+   "cat": "needs",
+   "he": "תעזרו לי בבקשה",
+   "tts": "תַּעַזְרוּ לִי בְּבַקָּשָׁה",
+   "emoji": "🤝",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_love",
+   "cat": "needs",
+   "he": "אני אוהב אתכם",
+   "tts": "אֲנִי אוֹהֵב אֶתְכֶם",
+   "emoji": "❤️",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני אוהבת אתכם",
+   "tts_f": "אֲנִי אוֹהֶבֶת אֶתְכֶם"
+  },
+  {
+   "id": "s_thanks",
+   "cat": "needs",
+   "he": "תודה רבה",
+   "tts": "תּוֹדָה רַבָּה",
+   "emoji": "🙏",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_together",
+   "cat": "needs",
+   "he": "בואו נשחק ביחד",
+   "tts": "בּוֹאוּ נְשַׂחֵק בְּיַחַד",
+   "emoji": "🤗",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_more",
+   "cat": "needs",
+   "he": "אני רוצה עוד",
+   "tts": "אֲנִי רוֹצֶה עוֹד",
+   "emoji": "➕",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני רוצה עוד",
+   "tts_f": "אֲנִי רוֹצָה עוֹד"
+  },
+  {
+   "id": "s_where_ima",
+   "cat": "needs",
+   "he": "איפה אמא?",
+   "tts": "אֵיפֹה אִמָּא?",
+   "emoji": "👩",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_where_aba",
+   "cat": "needs",
+   "he": "איפה אבא?",
+   "tts": "אֵיפֹה אַבָּא?",
+   "emoji": "👨",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_hug",
+   "cat": "needs",
+   "he": "אני רוצה חיבוק",
+   "tts": "אֲנִי רוֹצֶה חִיבּוּק",
+   "emoji": "🤗",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני רוצה חיבוק",
+   "tts_f": "אֲנִי רוֹצָה חִיבּוּק"
+  },
+  {
+   "id": "s_mine",
+   "cat": "needs",
+   "he": "זה שלי",
+   "tts": "זֶה שֶׁלִּי",
+   "emoji": "🙋",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "s_big",
+   "cat": "needs",
+   "he": "אני גדול",
+   "tts": "אֲנִי גָּדוֹל",
+   "emoji": "💪",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני גדולה",
+   "tts_f": "אֲנִי גְּדוֹלָה"
+  },
+  {
+   "id": "s_gan",
+   "cat": "needs",
+   "he": "אני הולך לגן",
+   "tts": "אֲנִי הוֹלֵךְ לַגַּן",
+   "emoji": "🏫",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני הולכת לגן",
+   "tts_f": "אֲנִי הוֹלֶכֶת לַגַּן"
+  },
+  {
+   "id": "s_eat",
+   "cat": "needs",
+   "he": "אני רוצה לאכול",
+   "tts": "אֲנִי רוֹצֶה לֶאֱכוֹל",
+   "emoji": "🍽️",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני רוצה לאכול",
+   "tts_f": "אֲנִי רוֹצָה לֶאֱכוֹל"
+  },
+  {
+   "id": "s_sleep",
+   "cat": "needs",
+   "he": "אני רוצה לישון",
+   "tts": "אֲנִי רוֹצֶה לִישׁוֹן",
+   "emoji": "🛏️",
+   "level": 1,
+   "kind": "sentence",
+   "he_f": "אני רוצה לישון",
+   "tts_f": "אֲנִי רוֹצָה לִישׁוֹן"
+  },
+  {
+   "id": "s_out",
+   "cat": "needs",
+   "he": "אני רוצה לצאת החוצה",
+   "tts": "אֲנִי רוֹצֶה לָצֵאת הַחוּצָה",
+   "emoji": "🌳",
+   "level": 2,
+   "kind": "sentence",
+   "he_f": "אני רוצה לצאת החוצה",
+   "tts_f": "אֲנִי רוֹצָה לָצֵאת הַחוּצָה"
+  },
+  {
+   "id": "s_morning_ima",
+   "cat": "needs",
+   "he": "בוקר טוב אמא",
+   "tts": "בּוֹקֶר טוֹב אִמָּא",
+   "emoji": "🌞",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_dog",
+   "cat": "sounds",
+   "he": "הכלב אומר הב הב",
+   "tts": "הַכֶּלֶב אוֹמֵר הַב הַב",
+   "emoji": "🐶",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_cat",
+   "cat": "sounds",
+   "he": "החתול אומר מיאו",
+   "tts": "הֶחָתוּל אוֹמֵר מְיָאוּ",
+   "emoji": "🐱",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_cow",
+   "cat": "sounds",
+   "he": "הפרה אומרת מו",
+   "tts": "הַפָּרָה אוֹמֶרֶת מוּ",
+   "emoji": "🐮",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_rooster",
+   "cat": "sounds",
+   "he": "התרנגול אומר קוקוריקו",
+   "tts": "הַתַּרְנְגוֹל אוֹמֵר קוּקוּרִיקוּ",
+   "emoji": "🐓",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_duck",
+   "cat": "sounds",
+   "he": "הברווז אומר גא גא",
+   "tts": "הַבַּרְוָז אוֹמֵר גָּא גָּא",
+   "emoji": "🦆",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_sheep",
+   "cat": "sounds",
+   "he": "הכבשה אומרת מה",
+   "tts": "הַכִּבְשָׂה אוֹמֶרֶת מֶה",
+   "emoji": "🐑",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_lion",
+   "cat": "sounds",
+   "he": "האריה שואג",
+   "tts": "הָאַרְיֵה שׁוֹאֵג",
+   "emoji": "🦁",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "snd_snake",
+   "cat": "sounds",
+   "he": "הנחש זוחל",
+   "tts": "הַנָּחָשׁ זוֹחֵל",
+   "emoji": "🐍",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_train",
+   "cat": "tongue",
+   "he": "רכבת רצה מהר",
+   "tts": "רַכֶּבֶת רָצָה מַהֵר",
+   "emoji": "🚂",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_sun",
+   "cat": "tongue",
+   "he": "שמש שוקעת",
+   "tts": "שֶׁמֶשׁ שׁוֹקַעַת",
+   "emoji": "🌅",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_saba",
+   "cat": "tongue",
+   "he": "סבא סוחב סל",
+   "tts": "סַבָּא סוֹחֵב סַל",
+   "emoji": "🧺",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_bird",
+   "cat": "tongue",
+   "he": "ציפור צהובה",
+   "tts": "צִפּוֹר צְהוּבָּה",
+   "emoji": "🐤",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_bread",
+   "cat": "tongue",
+   "he": "לחם לבן",
+   "tts": "לֶחֶם לָבָן",
+   "emoji": "🍞",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_dog",
+   "cat": "tongue",
+   "he": "כלב קטן",
+   "tts": "כֶּלֶב קָטָן",
+   "emoji": "🐕",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_cat",
+   "cat": "tongue",
+   "he": "חתול חום",
+   "tts": "חָתוּל חוּם",
+   "emoji": "🐈",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_ice",
+   "cat": "tongue",
+   "he": "גלידה גדולה",
+   "tts": "גְּלִידָה גְּדוֹלָה",
+   "emoji": "🍦",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_fly",
+   "cat": "tongue",
+   "he": "פרפר עף",
+   "tts": "פַּרְפַּר עָף",
+   "emoji": "🦋",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_zebra",
+   "cat": "tongue",
+   "he": "זברה זריזה",
+   "tts": "זֶבְּרָה זְרִיזָה",
+   "emoji": "🦓",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_doctor",
+   "cat": "tongue",
+   "he": "רופא",
+   "tts": "רוֹפֵא",
+   "emoji": "🩺",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "t_spaghetti",
+   "cat": "tongue",
+   "he": "ספגטי",
+   "tts": "סְפָּגֶטִי",
+   "emoji": "🍝",
+   "level": 1,
+   "kind": "word"
+  },
+  {
+   "id": "t_red_ball",
+   "cat": "tongue",
+   "he": "כדור אדום",
+   "tts": "כַּדּוּר אָדוֹם",
+   "emoji": "🔴",
+   "level": 1,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_shoes",
+   "cat": "tongue",
+   "he": "שתי נעליים",
+   "tts": "שְׁתֵּי נַעֲלַיִם",
+   "emoji": "👟",
+   "level": 2,
+   "kind": "sentence"
+  },
+  {
+   "id": "t_rain",
+   "cat": "tongue",
+   "he": "רד גשם",
+   "tts": "רַד גֶּשֶׁם",
+   "emoji": "🌧️",
+   "level": 2,
+   "kind": "sentence"
+  }
+ ],
+ "prompts": {
+  "rest_bedtime": "לַיְלָה טוֹב! הִגִּיעַ הַזְּמַן לִישׁוֹן.",
+  "rest_limit": "הַזְּמַן לְהַיּוֹם נִגְמַר. נִתְרָאֶה מָחָר!",
+  "rest_break": "הַפְסָקָה קְטַנָּה לָעֵינַיִם.",
+  "rest_locked": "עַכְשָׁו זְמַן לָנוּחַ.",
+  "good1": "כּוֹל הַכָּבוֹד!",
+  "good2": "יוֹפִי!",
+  "good3": "מְצוּיָּן!",
+  "good4_m": "אַלּוּף!",
+  "good4_f": "אַלּוּפָה!",
+  "good5": "אֵיזֶה יוֹפִי שֶׁל דִּיבּוּר!",
+  "try_m": "נַסֵּה שׁוּב",
+  "try_f": "נַסִּי שׁוּב",
+  "almost": "כִּמְעַט! עוֹד פַּעַם.",
+  "your_turn_m": "עַכְשָׁו אַתָּה!",
+  "your_turn_f": "עַכְשָׁו אַתְּ!",
+  "where": "אֵיפֹה",
+  "howmany": "כַּמָּה יֵשׁ?",
+  "round_m": "סִיַּמְתָּ סִיבּוּב! אַתָּה אַלּוּף!",
+  "round_f": "סִיַּמְתְּ סִיבּוּב! אַתְּ אַלּוּפָה!",
+  "heart": "שָׁלַחְנוּ לֵב לְאַבָּא וּלְאִמָּא!"
+ }
+}
