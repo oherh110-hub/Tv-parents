@@ -578,6 +578,8 @@ VIEWS.device = () => {
   $$('[data-ov]').forEach((b) => b.onclick = () => { A.overrideLocal(+b.dataset.ov); toast(+b.dataset.ov ? 'נפתח ✓' : 'בוטל ✓'); });
   if ($('#kid')) $('#kid').onclick = () => A.close();
   if ($('#exit')) $('#exit').onclick = () => A.exitKidMode();
+  wireUpdate();
+  if (myVersion() && !S.upd.checked && !S.upd.busy) { S.upd.busy = true; A.updateCheck(); setTimeout(() => (S.upd.busy = false), 8000); }
   $('#disc').onclick = async () => {
     if (await confirmBox('לנתק את המכשיר?', 'המכשיר יפסיק לקבל הגדרות ולא יופיע אצל ההורה. אפשר לחבר מחדש עם קוד.', 'ניתוק', true)) {
       A.disconnect();
@@ -919,14 +921,14 @@ window.onUpdateInfo = (j) => {
   S.upd.info = j && j.code ? j : null;
   S.upd.checked = true;
   if (prev === (S.upd.info ? S.upd.info.code : 0)) return;
-  if ((cur() === 'family' || cur() === 'home') && !$('.scrim')) render();
+  if (['family', 'home', 'device'].includes(cur()) && !$('.scrim')) render();
 };
 window.onUpdateProgress = (p) => {
   S.upd.pct = p;
   const bar = $('#updbar');
   if (bar) { bar.style.width = p + '%'; $('#updpct').textContent = p < 100 ? `מוריד... ${p}%` : 'מתקין... אשרו בחלון שיקפוץ'; }
 };
-window.onUpdateError = (m) => { S.upd.pct = -1; S.upd.err = m; toast('העדכון נכשל: ' + m); if (cur() === 'family') render(); };
+window.onUpdateError = (m) => { S.upd.pct = -1; S.upd.err = m; toast('העדכון נכשל: ' + m); if (['family', 'device'].includes(cur())) render(); };
 function updateAvailable() { const v = myVersion(); return !!(v && S.upd.info && S.upd.info.code > v.code); }
 function updateSection() {
   const v = myVersion();
@@ -1737,6 +1739,7 @@ VIEWS.family = () => {
       <div class="li click" id="sec"><div class="grow"><div class="t">🛡️ "בקש קוד לפני ביטול הצמדה"</div><div class="s">מומלץ להפעיל בהגדרות הטלפון: אבטחה ← הצמדת אפליקציה</div></div><span class="muted">›</span></div>
       ${boot.isOwner ? '<div class="li click" id="apps"><div class="grow"><div class="t">📲 אפליקציות מותרות</div><div class="s">מצב Device Owner</div></div><span class="muted">›</span></div>' : ''}
     </div>`}
+    ${updateSection()}
     ${boot.fromKid ? '<button class="btn" id="kid">↩ חזרה לילד</button><button class="btn secondary" id="exit">🚪 יציאה ממצב ילד</button>' : ''}
     <div class="section-title">🔐 קוד שחזור</div>
     <div class="card"><div class="small muted" style="line-height:1.6">אם תחליפו טלפון, הקוד הזה מחזיר את הגישה למשפחה. שמרו אותו במקום בטוח ואל תשלחו אותו לאף אחד.</div>
