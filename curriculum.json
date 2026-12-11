@@ -1613,8 +1613,7 @@
    "he_f": "מופתעת",
    "tts_f": "מוּפְתַּעַת",
    "model_f": "מוּפְתַּעַת|אֲנִי *מוּפְתַּעַת*!|מוּפְתַּעַת",
-   "q_f": "מִי מוּפְתַּעַת?",
-   "img": "surprised"
+   "q_f": "מִי מוּפְתַּעַת?"
   },
   {
    "id": "loving",
@@ -2648,9 +2647,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:003_2016_02_23_Augenpflege.jpg"
   },
   "finger": {
-   "artist": "Sandipoutsider",
-   "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Close_wing_posture_Basking_of_Catopsilia_pomona_(Fabricius,_1775)_%E2%80%93_Lemon_Emigrant_(Female)_WLB_DSC_6078.jpg"
+   "artist": "Kunoel",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:An_adult_holds_the_tiny_fingers_of_a_baby%27s_hand_(3871837910).jpg"
   },
   "fish": {
    "artist": "George Chernilevsky",
@@ -2688,9 +2687,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:Redheaded_child_mesmerized_3.jpg"
   },
   "hand": {
-   "artist": "Friedrich Haag",
+   "artist": "Eyefive45",
    "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:004_2021_06_20_Babyausstattung.jpg"
+   "page": "https://commons.wikimedia.org/wiki/File:Right_Hand_Palm.png"
   },
   "happy": {
    "artist": "Loadmaster (David R. Tribble) \n\n\n\n\n\n\nThis image was made by Loadmaster (David R. Tribble).\nEmail the author:  David R. T",
@@ -2743,9 +2742,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:Vachette_Radial_NT_key.jpg"
   },
   "leg": {
-   "artist": "Reba Spike",
-   "license": "CC BY 2.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Spring_Toddler_(51211515561).jpg"
+   "artist": "Rene Asmussen",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Baby-baby-feet-bed-325690.jpg"
   },
   "lemon": {
    "artist": "Ivar Leidus",
@@ -2793,9 +2792,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:Motorcycle_parked_up_-_geograph.org.uk_-_658787.jpg"
   },
   "mouth": {
-   "artist": "Basile Morin",
+   "artist": "Occlusion",
    "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Young_girl_smiling_with_teeth_in_sunshine.jpg"
+   "page": "https://commons.wikimedia.org/wiki/File:Baby_swallowing_01.jpg"
   },
   "night": {
    "artist": "Vyacheslav Argenberg",
@@ -2933,9 +2932,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:Nowruz_2017_in_Bisaran,_Kurdistan_province.jpg"
   },
   "scared": {
-   "artist": "Ambo100",
-   "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Scared_cat2.jpg"
+   "artist": "D Sharon Pruitt",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Scared_Child_at_Nighttime.jpg"
   },
   "sea": {
    "artist": "Radomianin",
@@ -2988,9 +2987,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:SpoonCollection.jpg"
   },
   "star": {
-   "artist": "WatchduckYou can name the author as \"T. Piesk\", \"Tilman Piesk\" or \"Watchduck\".",
-   "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Clinker_brick_star_ornament.jpg"
+   "artist": "Sebastian Fröhlich s16f",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Orange_star_decoration_(Unsplash).jpg"
   },
   "strawberry": {
    "artist": "Ivar Leidus",
@@ -2998,14 +2997,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_single2.jpg"
   },
   "sun": {
-   "artist": "Matt R",
-   "license": "CC0",
-   "page": "https://commons.wikimedia.org/wiki/File:Blue_sky_and_sun.png"
-  },
-  "surprised": {
-   "artist": "Nithyanandan Babu",
-   "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Child_-_Surprise.jpg"
+   "artist": "Hari Samynaath",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Red_Sky_and_the_bright_sun.jpg"
   },
   "t_bird": {
    "artist": "Rhododendrites",
