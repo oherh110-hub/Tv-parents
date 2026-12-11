@@ -158,7 +158,11 @@ function back() {
   return false;
 }
 window.goBack = () => closeSheet() || back();
-window.onResumeApp = () => { if (S.boot && S.boot.parentToken) refresh(true); };
+window.onResumeApp = () => {
+  if (!S.boot || !S.boot.parentToken) return;
+  if (cur() === 'family' && !$('.scrim')) render();   // חזרה מהגדרות הטלפון: מרעננים את מצב ההרשאות
+  refresh(true);
+};
 function render() {
   const v = S.stack[S.stack.length - 1];
   (VIEWS[v.name] || VIEWS.onboard)(v.params || {});
@@ -595,6 +599,107 @@ function nowInfo(nd) {
     default: return null;
   }
 }
+// ---------------- התראות (לבבות מהילדים, צלצול) ----------------
+const IOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+const STANDALONE = () => !!(window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches);
+function webPushState() {
+  if (!('serviceWorker' in navigator)) return 'unsupported';
+  if (!('PushManager' in window) || !('Notification' in window)) return IOS() && !STANDALONE() ? 'homescreen' : 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  return Notification.permission === 'granted' ? 'granted' : 'default';
+}
+const b64ToBytes = (s) => { const t = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4); return Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); };
+/** רושם את הדפדפן הזה לקבלת התראות (נקרא גם בכל פתיחה, כדי שהמינוי יישאר מעודכן). */
+async function webPushSubscribe() {
+  if (webPushState() !== 'granted') return false;
+  const reg = await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  const info = await rpc('push_info', { p_token: token() });
+  if (!info.vapid_public) return false;
+  const key = b64ToBytes(info.vapid_public);
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) {
+    const cur = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+    if (!cur || cur.length !== key.length || cur.some((x, i) => x !== key[i])) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const j = sub.toJSON();
+  await rpc('save_push_sub', { p_token: token(), p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_label: IOS() ? 'iPhone' : 'דפדפן' });
+  return true;
+}
+async function enableWebPush() {
+  // באייפון חייבים לבקש הרשאה ישר מהלחיצה, לפני כל המתנה אחרת
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return false;
+  return webPushSubscribe();
+}
+function androidPush() { try { return JSON.parse(A.pushStatus()); } catch (e) { return null; } }
+/** האם הטלפון הזה עוד לא מוכן לקבל התראות (לבאנר בדף הבית). */
+function pushNeedsSetup() {
+  if (WEB()) return ['default', 'homescreen'].includes(webPushState());
+  const s = androidPush();
+  return !!s && (!s.notifications || !s.battery || (s.kid && !s.fullscreen));
+}
+function pushSection() {
+  if (WEB()) {
+    const st = webPushState();
+    const row = {
+      granted: ['✅', 'התראות פעילות בטלפון הזה', 'לב מהילדים יקפוץ לך גם כשהאפליקציה סגורה'],
+      default: ['🔔', 'הפעלת התראות', 'כדי שלב מהילדים יקפוץ לך על המסך'],
+      denied: ['🚫', 'ההתראות חסומות', IOS() ? 'הגדרות האייפון ← התראות ← "הטלוויזיה שלי" ← לאפשר' : 'אפשרו התראות לאתר בהגדרות הדפדפן'],
+      homescreen: ['🏠', 'קודם מוסיפים למסך הבית', 'באייפון התראות עובדות רק מהסמל במסך הבית: בספארי כפתור השיתוף ⬆︎ ← "הוספה למסך הבית", ואז פותחים משם'],
+      unsupported: ['ℹ️', 'הדפדפן הזה לא תומך בהתראות', 'באייפון צריך iOS 16.4 ומעלה. באנדרואיד: כרום'],
+    }[st];
+    return `<div class="section-title">🔔 התראות בטלפון הזה</div><div class="card tight">
+      <div class="li"><div style="font-size:26px">${row[0]}</div><div class="grow"><div class="t">${row[1]}</div><div class="s" style="line-height:1.5">${row[2]}</div></div>${st === 'default' ? '<button class="chip-btn on" id="pushon">הפעלה</button>' : ''}</div>
+      ${st === 'granted' ? '<div class="li click" id="pushtest"><div style="font-size:26px">📨</div><div class="grow"><div class="t">שליחת התראת בדיקה</div><div class="s">תקפוץ תוך כמה שניות</div></div><span class="muted">›</span></div>' : ''}
+    </div>`;
+  }
+  const s = androidPush();
+  if (!s) return '';
+  const items = [
+    ['notifications', '🔔', 'התראות', 'כדי שלבבות וצלצולים יקפצו על המסך'],
+    ['battery', '🔋', 'פעילות ברקע בלי הגבלה', 'בלי זה הטלפון "מרדים" את האפליקציה'],
+    ...(s.kid ? [['fullscreen', '📲', 'הקפצת מסך מלא', 'מסך הצלצול נפתח גם כשהטלפון נעול'],
+                 ['overlay', '🪟', 'הצגה מעל אפליקציות אחרות', 'מומלץ: קופץ גם כשמשתמשים באפליקציה אחרת']] : []),
+  ];
+  return `<div class="section-title">🔔 התראות וצלצול בטלפון הזה</div><div class="card tight">
+    ${items.map(([k, e, t, d]) => `<div class="li"><div style="font-size:24px">${e}</div><div class="grow"><div class="t">${t}</div><div class="s">${s[k] ? 'מאושר ✓' : d}</div></div>${s[k] ? '<span style="color:#43A047;font-size:20px;font-weight:800">✓</span>' : `<button class="chip-btn on" data-fix="${k}">אישור</button>`}</div>`).join('')}
+    <div class="li"><div style="font-size:24px">${s.connected ? '🟢' : '⚪'}</div><div class="grow"><div class="t">חיבור מיידי</div><div class="s">${s.connected ? 'מחובר: צלצול ולבבות מגיעים מיד' : 'מתחבר...'}</div></div></div>
+    ${s.kid && S.boot.deviceId ? '<div class="li click" id="ringself"><div style="font-size:24px">🔔</div><div class="grow"><div class="t">בדיקת צלצול בטלפון הזה</div><div class="s">כבו את המסך ותראו שהוא מצלצל וקופץ</div></div><span class="muted">›</span></div>' : ''}
+    ${s.parent ? '<div class="li click" id="pushtest"><div style="font-size:24px">📨</div><div class="grow"><div class="t">שליחת התראת בדיקה</div><div class="s">תקפוץ בטלפון הזה תוך שניות</div></div><span class="muted">›</span></div>' : ''}
+  </div>`;
+}
+function wirePush() {
+  if ($('#pushon')) $('#pushon').onclick = async () => {
+    try { toast((await enableWebPush()) ? '🔔 ההתראות הופעלו ✓' : 'ההתראות לא אושרו'); }
+    catch (e) { toast(errText(e)); }
+    render();
+  };
+  $$('[data-fix]').forEach((b) => (b.onclick = () => A.pushFix(b.dataset.fix)));
+  if ($('#pushtest')) $('#pushtest').onclick = async () => {
+    try { await rpc('push_test', { p_token: token() }); toast('📨 נשלחה התראת בדיקה'); }
+    catch (e) { toast(errText(e)); }
+  };
+  if ($('#ringself')) $('#ringself').onclick = () => {
+    toast('🔔 כבו את המסך עכשיו. הצלצול יתחיל בעוד 8 שניות');
+    setTimeout(() => ringDevice(S.boot.deviceId), 8000);
+  };
+}
+/** צלצול: שולח, מוודא שהמכשיר קיבל (ואם לא - דוחף שוב), ומדווח להורה. */
+async function ringDevice(id) {
+  try {
+    const r = await rpc('send_command', { p_token: token(), p_device_id: id, p_type: 'ring', p_payload: {} });
+    toast('🔔 שולח צלצול...');
+    for (const wait of [2500, 3500, 6000, 10000, 15000]) {
+      await new Promise((res) => setTimeout(res, wait));
+      const st = await rpc('nudge_command', { p_token: token(), p_command_id: r.id });
+      if (st.done) { toast('🔔 המכשיר מצלצל עכשיו!'); return; }
+    }
+    toast('המכשיר לא מחובר כרגע (כבוי או בלי אינטרנט). אם יתחבר ב-10 הדקות הקרובות, הוא יצלצל');
+  } catch (e) { toast(errText(e)); }
+}
+
 function childCard(c) {
   const st = S.st;
   const used = st.usage_today?.[c.id] || 0;
@@ -628,7 +733,8 @@ VIEWS.home = () => {
   const kids = st.children || [];
   app().innerHTML = `
     ${S.boot.fromKid ? '<div class="row" style="margin-bottom:12px"><button class="btn small grow" id="kid">↩ חזרה לילד</button><button class="btn secondary small grow" id="exit">🚪 יציאה ממצב ילד</button></div>' : ''}
-    ${recentHearts.map((h) => { const c = child(h.child_id); return `<div class="heart-banner"><span class="e">💌</span><div class="grow">${esc(c ? c.name : 'הילד')} שלח לך לב<div class="small muted">${ago(h.at)}</div></div></div>`; }).join('')}
+    ${pushNeedsSetup() ? `<div class="card click" id="pushbanner" style="background:linear-gradient(135deg,#FFE0EC,#EDE4FF);display:flex;gap:12px;align-items:center"><div style="font-size:32px">🔔</div><div class="grow"><b>שהלבבות יקפצו לך על המסך</b><div class="small muted" style="margin-top:2px">${WEB() ? 'הפעילו התראות בטלפון הזה' : 'אשרו התראות ופעילות ברקע'} ›</div></div></div>` : ''}
+    ${recentHearts.map((h) => { const c = child(h.child_id); return `<div class="heart-banner"><span class="e">💌</span><div class="grow">${esc(c ? c.name : 'הילד')} ${c?.settings?.gender === 'f' ? 'שלחה' : 'שלח'} לך לב<div class="small muted">${ago(h.at)}</div></div></div>`; }).join('')}
     <div class="section-title">👧👦 הילדים</div>
     ${kids.map(childCard).join('') || '<div class="card empty"><span class="e">🧸</span>עוד אין ילדים במשפחה</div>'}
     <button class="btn secondary" id="add">＋ הוספת ילד</button>
@@ -644,6 +750,7 @@ VIEWS.home = () => {
     <p class="muted small center" style="margin-top:18px">מתעדכן אוטומטית כל 15 שניות</p>`;
   $('#rf').onclick = () => refresh();
   $('#fam').onclick = () => go('family');
+  if ($('#pushbanner')) $('#pushbanner').onclick = () => go('family');
   $('#add').onclick = () => go('childForm', { first: false });
   $('#pair').onclick = () => showCode('device');
   if ($('#kid')) $('#kid').onclick = () => A.close();
@@ -710,6 +817,14 @@ async function showCode(kind) {
     tick();
   });
 }
+function pushReadiness(d) {
+  const pr = d.now_doing && d.now_doing.push;
+  const box = (t) => `<div class="small" style="background:#FFF3E0;border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.55">${t}</div>`;
+  if (!pr) return box('⚠️ כדי שהצלצול והלבבות יקפצו גם כשהמסך כבוי, עדכנו את האפליקציה בטלפון הזה לגרסה החדשה.');
+  const miss = [!pr.notifications && 'התראות', !pr.battery && 'פעילות ברקע', !pr.fullscreen && 'מסך מלא'].filter(Boolean);
+  if (miss.length) return box(`⚠️ חסר אישור: <b>${miss.join(', ')}</b>. בטלפון הזה: מסך ההורים ← ⚙️ ← "התראות וצלצול" ← אישור.`);
+  return '<div class="small muted" style="margin-top:8px">✓ מוכן: יצלצל ויקפוץ גם כשהמסך כבוי</div>';
+}
 function deviceSheet(id) {
   const d = (S.st.devices || []).find((x) => x.id === id);
   if (!d) return;
@@ -723,6 +838,7 @@ function deviceSheet(id) {
     <label class="f">שליחה למכשיר</label>
     <div class="sticker-grid">${STICKERS.slice(0, 5).map((s) => `<button data-s="${s}">${s}</button>`).join('')}</div>
     <button class="btn secondary" id="ring" style="margin-top:12px">🔔 צלצל כדי למצוא את המכשיר</button>
+    ${pushReadiness(d)}
     <label class="f">שם המכשיר</label><div class="row"><input class="input grow" id="nm" value="${esc(d.name)}" maxlength="30"><button class="btn small" id="svn">שמירה</button></div>
     <button class="btn danger" id="rm" style="margin-top:18px">הסרת המכשיר מהמשפחה</button>`, (el, close) => {
     const upd = async (patch, msg) => {
@@ -735,10 +851,7 @@ function deviceSheet(id) {
       try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'sticker', p_payload: { emoji: b.dataset.s } }); toast('נשלח ' + b.dataset.s); }
       catch (e) { toast(errText(e)); }
     });
-    $('#ring', el).onclick = async () => {
-      try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'ring', p_payload: {} }); toast('🔔 המכשיר יצלצל תוך כמה שניות'); }
-      catch (e) { toast(errText(e)); }
-    };
+    $('#ring', el).onclick = () => ringDevice(d.id);
     $('#svn', el).onclick = () => upd({ name: $('#nm', el).value.trim() }, 'נשמר ✓');
     $('#rm', el).onclick = async () => {
       close();
@@ -1291,6 +1404,7 @@ VIEWS.family = () => {
   const boot = (() => { try { return JSON.parse(A.boot()); } catch (e) { return S.boot; } })();
   topbar({ title: '⚙️ המשפחה', back: true });
   app().innerHTML = `
+    ${pushSection()}
     <div class="card"><label class="f" style="margin-top:0">שם המשפחה</label>
       <div class="row"><input class="input grow" id="fn" value="${esc(st.family?.name)}" maxlength="40"><button class="btn small" id="sfn">שמירה</button></div></div>
     <div class="section-title">👥 הורים</div>
@@ -1325,6 +1439,7 @@ VIEWS.family = () => {
     catch (e) { toast(errText(e)); }
   };
   $('#addp').onclick = () => showCode('parent');
+  wirePush();
   $('#credits').onclick = () => {
     let cr = {};
     try { if (!S.curriculum) S.curriculum = JSON.parse(A.curriculum()); cr = S.curriculum.photo_credits || {}; } catch (e) {}
@@ -1397,7 +1512,7 @@ VIEWS.apps = () => {
 // ---------------- התחלה ----------------
 function start() {
   try { S.boot = JSON.parse(A.boot()); } catch (e) { app().innerHTML = '<div class="empty">שגיאה בטעינה</div>'; return; }
-  if (S.boot.parentToken) { replace('home'); }
+  if (S.boot.parentToken) { replace('home'); if (WEB()) webPushSubscribe().catch(() => {}); }
   else if (S.boot.deviceToken) replace('device');
   else replace('onboard');
   setInterval(() => {
