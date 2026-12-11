@@ -23,7 +23,7 @@
    "id": "sounds",
    "title": "מה החיות אומרות",
    "emoji": "🐮",
-   "count": 8
+   "count": 10
   },
   {
    "id": "colors",
@@ -2052,67 +2052,118 @@
    "id": "snd_dog",
    "cat": "sounds",
    "he": "הכלב אומר הב הב",
-   "tts": "הַכֶּלֶב אוֹמֵר הַב הַב",
+   "tts": "הַכֶּלֶב אוֹמֵר",
    "emoji": "🐶",
    "level": 1,
    "kind": "sentence",
-   "model": "הַכֶּלֶב אוֹמֵר הַב הַב|הַכֶּלֶב אוֹמֵר הַב הַב",
+   "sfx": "dog",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַכֶּלֶב אוֹמֵר|הַכֶּלֶב אוֹמֵר",
    "img": "dog"
   },
   {
    "id": "snd_cat",
    "cat": "sounds",
    "he": "החתול אומר מיאו",
-   "tts": "הֶחָתוּל אוֹמֵר מְיָאוּ",
+   "tts": "הֶחָתוּל אוֹמֵר",
    "emoji": "🐱",
    "level": 1,
    "kind": "sentence",
-   "model": "הֶחָתוּל אוֹמֵר מְיָאוּ|הֶחָתוּל אוֹמֵר מְיָאוּ",
+   "sfx": "cat",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הֶחָתוּל אוֹמֵר|הֶחָתוּל אוֹמֵר",
    "img": "cat"
   },
   {
    "id": "snd_cow",
    "cat": "sounds",
    "he": "הפרה אומרת מו",
-   "tts": "הַפָּרָה אוֹמֶרֶת מוּ",
+   "tts": "הַפָּרָה אוֹמֶרֶת",
    "emoji": "🐮",
    "level": 1,
    "kind": "sentence",
-   "model": "הַפָּרָה אוֹמֶרֶת מוּ|הַפָּרָה אוֹמֶרֶת מוּ",
+   "sfx": "cow",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַפָּרָה אוֹמֶרֶת|הַפָּרָה אוֹמֶרֶת",
    "img": "cow"
   },
   {
    "id": "snd_rooster",
    "cat": "sounds",
    "he": "התרנגול אומר קוקוריקו",
-   "tts": "הַתַּרְנְגוֹל אוֹמֵר קוּקוּרִיקוּ",
+   "tts": "הַתַּרְנְגוֹל אוֹמֵר",
    "emoji": "🐓",
    "level": 1,
    "kind": "sentence",
-   "model": "הַתַּרְנְגוֹל אוֹמֵר קוּקוּרִיקוּ|הַתַּרְנְגוֹל אוֹמֵר קוּקוּרִיקוּ",
+   "sfx": "rooster",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַתַּרְנְגוֹל אוֹמֵר|הַתַּרְנְגוֹל אוֹמֵר",
    "img": "rooster"
   },
   {
    "id": "snd_duck",
    "cat": "sounds",
    "he": "הברווז אומר גא גא",
-   "tts": "הַבַּרְוָז אוֹמֵר גָּא גָּא",
+   "tts": "הַבַּרְוָז אוֹמֵר",
    "emoji": "🦆",
    "level": 1,
    "kind": "sentence",
-   "model": "הַבַּרְוָז אוֹמֵר גָּא גָּא|הַבַּרְוָז אוֹמֵר גָּא גָּא",
+   "sfx": "duck",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַבַּרְוָז אוֹמֵר|הַבַּרְוָז אוֹמֵר",
    "img": "duck"
   },
   {
    "id": "snd_sheep",
    "cat": "sounds",
    "he": "הכבשה אומרת מה",
-   "tts": "הַכִּבְשָׂה אוֹמֶרֶת מֶה",
+   "tts": "הַכִּבְשָׂה אוֹמֶרֶת",
    "emoji": "🐑",
    "level": 1,
    "kind": "sentence",
-   "model": "הַכִּבְשָׂה אוֹמֶרֶת מֶה|הַכִּבְשָׂה אוֹמֶרֶת מֶה",
+   "sfx": "sheep",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַכִּבְשָׂה אוֹמֶרֶת|הַכִּבְשָׂה אוֹמֶרֶת",
    "img": "sheep"
+  },
+  {
+   "id": "snd_horse",
+   "cat": "sounds",
+   "he": "הסוס צוהל",
+   "tts": "הַסּוּס צוֹהֵל",
+   "emoji": "🐴",
+   "level": 1,
+   "kind": "sentence",
+   "sfx": "horse",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַסּוּס צוֹהֵל|הַסּוּס צוֹהֵל",
+   "img": "horse"
+  },
+  {
+   "id": "snd_frog",
+   "cat": "sounds",
+   "he": "הצפרדע אומרת קווה קווה",
+   "tts": "הַצְּפַרְדֵּעַ אוֹמֶרֶת",
+   "emoji": "🐸",
+   "level": 1,
+   "kind": "sentence",
+   "sfx": "frog",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַצְּפַרְדֵּעַ אוֹמֶרֶת|הַצְּפַרְדֵּעַ אוֹמֶרֶת",
+   "img": "frog"
+  },
+  {
+   "id": "snd_bird",
+   "cat": "sounds",
+   "he": "הציפור מצייצת",
+   "tts": "הַצִּפּוֹר מְצַיֶּצֶת",
+   "emoji": "🐦",
+   "level": 1,
+   "kind": "sentence",
+   "sfx": "bird",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַצִּפּוֹר מְצַיֶּצֶת|הַצִּפּוֹר מְצַיֶּצֶת",
+   "img": "bird"
   },
   {
    "id": "snd_lion",
@@ -2122,19 +2173,10 @@
    "emoji": "🦁",
    "level": 2,
    "kind": "sentence",
+   "sfx": "lion",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
    "model": "הָאַרְיֵה שׁוֹאֵג|הָאַרְיֵה שׁוֹאֵג",
    "img": "lion"
-  },
-  {
-   "id": "snd_snake",
-   "cat": "sounds",
-   "he": "הנחש זוחל",
-   "tts": "הַנָּחָשׁ זוֹחֵל",
-   "emoji": "🐍",
-   "level": 2,
-   "kind": "sentence",
-   "model": "הַנָּחָשׁ זוֹחֵל|הַנָּחָשׁ זוֹחֵל",
-   "img": "snake"
   },
   {
    "id": "t_train",
@@ -3104,6 +3146,68 @@
    "artist": "Yathin S Krishnappa",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Equus_zebra_hartmannae_-_Etosha_2015.jpg"
+  }
+ },
+ "sound_credits": {
+  "dog": {
+   "title": "File:Dog barking.webm",
+   "artist": "User:Dr. Nono YesMaybe",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dog_barking.webm"
+  },
+  "cat": {
+   "title": "File:Felis silvestris catus meows.ogg",
+   "artist": "Tobias Puderer",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Felis_silvestris_catus_meows.ogg"
+  },
+  "cow": {
+   "title": "File:Single Cow Moo.ogg",
+   "artist": "MichaeltheFox8621",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Single_Cow_Moo.ogg"
+  },
+  "horse": {
+   "title": "File:Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga",
+   "artist": "Briefer E, Maigrot A, Mandel R, Freymond S, Bachmann I, Hillmann E",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga"
+  },
+  "rooster": {
+   "title": "File:Rooster crowing.oga",
+   "artist": "Georgethewriter",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rooster_crowing.oga"
+  },
+  "duck": {
+   "title": "File:Anas platyrhynchos - Mallard - XC62258.ogg",
+   "artist": "Jonathon Jongsma",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC62258.ogg"
+  },
+  "sheep": {
+   "title": "File:Mudchute sheep 1.ogg",
+   "artist": "Secretlondon",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mudchute_sheep_1.ogg"
+  },
+  "lion": {
+   "title": "File:Lionroar.wav",
+   "artist": "Jonathan Growcott, Alex Lobora, Andrew Markham, Charlotte E. Searle, Johan Wahlström, Matthew Wijers, Benno I. Simmons",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lionroar.wav"
+  },
+  "frog": {
+   "title": "File:Single Frog Croak.oga",
+   "artist": "MichaeltheFox8621",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Single_Frog_Croak.oga"
+  },
+  "bird": {
+   "title": "File:Erithacus rubecula - European Robin XC527484.mp3",
+   "artist": "Benoît Van Hecke",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-_European_Robin_XC527484.mp3"
   }
  }
 }
