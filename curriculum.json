@@ -26,6 +26,12 @@
    "count": 10
   },
   {
+   "id": "vsounds",
+   "title": "קולות של כלי רכב",
+   "emoji": "🏍️",
+   "count": 8
+  },
+  {
    "id": "colors",
    "title": "צבעים",
    "emoji": "🎨",
@@ -53,7 +59,7 @@
    "id": "vehicles",
    "title": "תחבורה",
    "emoji": "🚗",
-   "count": 11
+   "count": 12
   },
   {
    "id": "home",
@@ -1202,11 +1208,23 @@
    "he": "אופנוע",
    "tts": "אוֹפַנּוֹעַ",
    "emoji": "🏍️",
-   "level": 2,
+   "level": 1,
    "kind": "word",
    "model": "אוֹפַנּוֹעַ|הִנֵּה *אוֹפַנּוֹעַ*!|אוֹפַנּוֹעַ",
    "q": "אֵיפֹה הָאוֹפַנּוֹעַ?",
    "img": "motorcycle"
+  },
+  {
+   "id": "helmet",
+   "cat": "vehicles",
+   "he": "קסדה",
+   "tts": "קַסְדָּה",
+   "emoji": "⛑️",
+   "level": 1,
+   "kind": "word",
+   "model": "קַסְדָּה|הִנֵּה *קַסְדָּה*!|קַסְדָּה",
+   "q": "אֵיפֹה הַקַסְדָּה?",
+   "img": "helmet"
   },
   {
    "id": "house",
@@ -2178,6 +2196,110 @@
    "img": "lion"
   },
   {
+   "id": "vsnd_motorcycle",
+   "cat": "vsounds",
+   "he": "האופנוע עושה ברום ברום",
+   "tts": "הָאוֹפַנּוֹעַ עוֹשֶׂה",
+   "emoji": "🏍️",
+   "level": 1,
+   "kind": "word",
+   "sfx": "motorcycle",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הָאוֹפַנּוֹעַ עוֹשֶׂה|הָאוֹפַנּוֹעַ עוֹשֶׂה",
+   "img": "motorcycle"
+  },
+  {
+   "id": "vsnd_car",
+   "cat": "vsounds",
+   "he": "המכונית צופרת טוט טוט",
+   "tts": "הַמְּכוֹנִית צוֹפֶרֶת",
+   "emoji": "🚗",
+   "level": 1,
+   "kind": "word",
+   "sfx": "car",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַמְּכוֹנִית צוֹפֶרֶת|הַמְּכוֹנִית צוֹפֶרֶת",
+   "img": "car"
+  },
+  {
+   "id": "vsnd_train",
+   "cat": "vsounds",
+   "he": "הרכבת צופרת",
+   "tts": "הָרַכֶּבֶת צוֹפֶרֶת",
+   "emoji": "🚂",
+   "level": 1,
+   "kind": "word",
+   "sfx": "train",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הָרַכֶּבֶת צוֹפֶרֶת|הָרַכֶּבֶת צוֹפֶרֶת",
+   "img": "train"
+  },
+  {
+   "id": "vsnd_plane",
+   "cat": "vsounds",
+   "he": "המטוס טס",
+   "tts": "הַמָּטוֹס טָס",
+   "emoji": "✈️",
+   "level": 1,
+   "kind": "word",
+   "sfx": "plane",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַמָּטוֹס טָס|הַמָּטוֹס טָס",
+   "img": "plane"
+  },
+  {
+   "id": "vsnd_ambulance",
+   "cat": "vsounds",
+   "he": "האמבולנס עושה ני נו",
+   "tts": "הָאַמְבּוּלַנְס עוֹשֶׂה",
+   "emoji": "🚑",
+   "level": 1,
+   "kind": "word",
+   "sfx": "ambulance",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הָאַמְבּוּלַנְס עוֹשֶׂה|הָאַמְבּוּלַנְס עוֹשֶׂה",
+   "img": "ambulance"
+  },
+  {
+   "id": "vsnd_helicopter",
+   "cat": "vsounds",
+   "he": "המסוק עושה טק טק טק",
+   "tts": "הַמַּסּוֹק עוֹשֶׂה",
+   "emoji": "🚁",
+   "level": 1,
+   "kind": "word",
+   "sfx": "helicopter",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הַמַּסּוֹק עוֹשֶׂה|הַמַּסּוֹק עוֹשֶׂה",
+   "img": "helicopter"
+  },
+  {
+   "id": "vsnd_ship",
+   "cat": "vsounds",
+   "he": "האונייה צופרת",
+   "tts": "הָאוֹנִיָּה צוֹפֶרֶת",
+   "emoji": "🚢",
+   "level": 1,
+   "kind": "word",
+   "sfx": "ship",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הָאוֹנִיָּה צוֹפֶרֶת|הָאוֹנִיָּה צוֹפֶרֶת",
+   "img": "ship"
+  },
+  {
+   "id": "vsnd_bike",
+   "cat": "vsounds",
+   "he": "האופניים מצלצלים",
+   "tts": "הָאוֹפַנַּיִם מְצַלְצְלִים",
+   "emoji": "🚲",
+   "level": 1,
+   "kind": "word",
+   "sfx": "bike",
+   "q": "מִי עוֹשֶׂה כָּכָה?",
+   "model": "הָאוֹפַנַּיִם מְצַלְצְלִים|הָאוֹפַנַּיִם מְצַלְצְלִים",
+   "img": "bike"
+  },
+  {
    "id": "t_train",
    "cat": "tongue",
    "he": "רכבת רצה מהר",
@@ -2451,6 +2573,11 @@
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Naturschutzgebiet_-Am_Enteborn-_--_2014_--_0202.jpg"
   },
+  "bg_motocross": {
+   "artist": "kallerna",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Motocross_in_Yyteri_2010_-_41.jpg"
+  },
   "bg_rainbow": {
    "artist": "Matti Blume",
    "license": "CC BY-SA 4.0",
@@ -2711,6 +2838,11 @@
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Shepherd_from_Rajasthan_03.jpg"
   },
+  "helmet": {
+   "artist": "kallerna",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Motocross_helmet.JPG"
+  },
   "hippo": {
    "artist": "Diego Delso",
    "license": "CC BY-SA 4.0",
@@ -2787,9 +2919,9 @@
    "page": "https://commons.wikimedia.org/wiki/File:Sunrise_at_Ethiopia%C2%B4s_salt_flats.jpg"
   },
   "motorcycle": {
-   "artist": "mike lis",
-   "license": "CC BY-SA 2.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Motorcycle_parked_up_-_geograph.org.uk_-_658787.jpg"
+   "artist": "User:Fir0002",
+   "license": "GFDL 1.2",
+   "page": "https://commons.wikimedia.org/wiki/File:Motorbike_rider_mono.jpg"
   },
   "mouth": {
    "artist": "Occlusion",
@@ -3202,6 +3334,54 @@
    "artist": "Benoît Van Hecke",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-_European_Robin_XC527484.mp3"
+  },
+  "motorcycle": {
+   "title": "File:Jawa250 motorbike exhaust sound.ogg",
+   "artist": "Віктор Ходєєв /Viktor Khodyeyev",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Jawa250_motorbike_exhaust_sound.ogg"
+  },
+  "car": {
+   "title": "File:Speeding-car-horn doppler effect sample.ogg",
+   "artist": "Magickallwiz",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Speeding-car-horn_doppler_effect_sample.ogg"
+  },
+  "train": {
+   "title": "File:2010 UP844 Whistle.ogg",
+   "artist": "Rvassar",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2010_UP844_Whistle.ogg"
+  },
+  "plane": {
+   "title": "File:2011-06-05 19-32 Berlin TXL Airplane Flyover plus Wingtip Vortex.ogg",
+   "artist": "Fritz Schlüter",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2011-06-05_19-32_Berlin_TXL_Airplane_Flyover_plus_Wingtip_Vortex.ogg"
+  },
+  "ambulance": {
+   "title": "File:Ambulance Sounds2.wav",
+   "artist": "Demircimehmed",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ambulance_Sounds2.wav"
+  },
+  "helicopter": {
+   "title": "File:Helicopter-helicopter-parakofer-parakofer.ogg",
+   "artist": "tfygvbuhn",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Helicopter-helicopter-parakofer-parakofer.ogg"
+  },
+  "ship": {
+   "title": "File:Cruise ship Albatros ship horn.ogg",
+   "artist": "Tvabutzku1234",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cruise_ship_Albatros_ship_horn.ogg"
+  },
+  "bike": {
+   "title": "File:Bsumusictech bike-bell.wav",
+   "artist": "bsumusictech",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bsumusictech_bike-bell.wav"
   }
  }
 }
