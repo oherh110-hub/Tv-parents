@@ -50,6 +50,11 @@ const WORD_GAMES = [
   { id: 'letters', e: 'אבג', n: 'אותיות', d: 'מכירים אותיות עם קריינות' },
 ];
 const ALL_GAME_IDS = [...GAMES, ...WORD_GAMES].map((g) => g.id);
+/** אפליקציות במסך הבית של הילד (פועלות כברירת מחדל; ההורה יכול לכבות) */
+const KID_APPS = [
+  { id: 'calc', e: '🧮', n: 'מחשבון', d: 'ספרות, ועוד, פחות ושווה. כל לחיצה נאמרת בקול' },
+  { id: 'photos', e: '📸', n: 'המשפחה שלי', d: 'אלבום תמונות המשפחה, כל תמונה אומרת את השם' },
+];
 const STICKERS = ['❤️', '😘', '⭐', '🌈', '🦄', '🎉', '👍', '🤗', '🍦', '🐶'];
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 const DEFAULT_BLOCKED = ['kill', 'killer', 'murder', 'horror', 'scary', 'creepy', 'gore', 'blood', 'death', 'dead', 'die', 'gun', 'shoot', 'shooting', 'war', 'zombie', 'ghost', 'nightmare', 'scream', 'fight', 'prank', 'huggy wuggy', 'poppy playtime', 'momo', 'granny', 'five nights', 'fnaf', 'squid game', 'mortal kombat', 'sex', 'porn', '18+', 'nsfw', 'curse', 'swear', 'רצח', 'הורג', 'הרג', 'מוות', 'מת', 'דם', 'אימה', 'מפחיד', 'מפחידה', 'אקדח', 'ירי', 'מלחמה', 'זומבי', 'רוח רפאים', 'סיוט', 'צרחות', 'אלימות', 'מכות', 'פיגוע', 'טרור', 'קללות', 'סקס'];
@@ -157,7 +162,8 @@ function back() {
   if (S.stack.length > 1) { S.stack.pop(); render(); window.scrollTo(0, 0); return true; }
   return false;
 }
-window.goBack = () => closeSheet() || back();
+let _liveClose = null;
+window.goBack = () => (_liveClose ? (_liveClose(), true) : false) || closeSheet() || back();
 window.onResumeApp = () => {
   if (!S.boot || !S.boot.parentToken) return;
   if (cur() === 'family' && !$('.scrim')) render();   // חזרה מהגדרות הטלפון: מרעננים את מצב ההרשאות
@@ -171,6 +177,8 @@ const cur = () => S.stack[S.stack.length - 1]?.name;
 
 // ---------------- נתונים ----------------
 const child = (id) => (S.st?.children || []).find((c) => c.id === id);
+const osOf = (d) => (d && d.now_doing && d.now_doing.os) || {};
+const batt = (d) => (d.battery > 0 ? ` · ${osOf(d).charging ? '⚡' : '🔋'}${d.battery}%` : '');
 function devicesOf(c) {
   const devs = S.st?.devices || [];
   if ((S.st?.children || []).length === 1) return devs;
@@ -567,6 +575,7 @@ VIEWS.device = () => {
     <div class="section-title">🔓 פתיחה זמנית בלי אינטרנט</div>
     <div class="card"><div class="small muted" style="margin-bottom:10px">אם המכשיר נעול ואין אינטרנט, אפשר לפתוח אותו כאן לזמן קצוב.</div>
       <div class="row wrap"><button class="chip-btn" data-ov="30">30 דק׳</button><button class="chip-btn" data-ov="60">שעה</button><button class="chip-btn" data-ov="0">ביטול</button></div></div>
+    ${managedSection()}
     ${updateSection()}
     ${boot.fromKid ? '<button class="btn" id="kid">↩ חזרה לילד</button><button class="btn secondary" id="exit">🚪 יציאה ממצב ילד</button>' : ''}
     <button class="btn danger" id="disc" style="margin-top:22px">ניתוק המכשיר מהמשפחה</button>
@@ -579,6 +588,7 @@ VIEWS.device = () => {
   if ($('#kid')) $('#kid').onclick = () => A.close();
   if ($('#exit')) $('#exit').onclick = () => A.exitKidMode();
   wireUpdate();
+  wireManaged();
   if (myVersion() && !S.upd.checked && !S.upd.busy) { S.upd.busy = true; A.updateCheck(); setTimeout(() => (S.upd.busy = false), 8000); }
   $('#disc').onclick = async () => {
     if (await confirmBox('לנתק את המכשיר?', 'המכשיר יפסיק לקבל הגדרות ולא יופיע אצל ההורה. אפשר לחבר מחדש עם קוד.', 'ניתוק', true)) {
@@ -599,7 +609,7 @@ VIEWS.lost = () => {
 // ---------- בית (הורה) ----------
 function nowInfo(nd) {
   if (!nd || !nd.screen) return null;
-  const g = [...GAMES, ...WORD_GAMES].find((x) => x.id === nd.game);
+  const g = [...GAMES, ...WORD_GAMES, ...KID_APPS].find((x) => x.id === nd.game);
   switch (nd.screen) {
     case 'video': return { e: '▶️', t: 'צופה: ' + (nd.title || ''), img: nd.thumb };
     case 'videos': return { e: '📺', t: 'בוחר סרטון' };
@@ -729,9 +739,10 @@ function childCard(c) {
     ${limit ? `<div class="bar"><i class="${used >= limit ? 'over' : ''}" style="width:${Math.min(100, (used / limit) * 100)}%"></i></div>` : ''}
     ${now ? `<div class="now">${now.img ? `<img src="${esc(now.img)}" alt="">` : `<div class="e">${now.e}</div>`}<div class="grow small"><b>עכשיו</b><div class="ellipsis">${esc(now.t)}</div></div></div>` : ''}
     <div class="qa">
+      ${devs.length ? '<button data-a="live" class="live-btn">👀 צפייה</button>' : ''}
       <button data-a="lock" class="${locked ? 'lock-on' : ''}">${locked ? '🔓 שחרר' : '🔒 נעל'}</button>
-      <button data-a="extra">⏱️ +15 דק׳</button>
-      <button data-a="heart">💌 שלח לב</button>
+      <button data-a="extra">⏱️ +15</button>
+      <button data-a="heart">💌 לב</button>
     </div></div>`;
 }
 VIEWS.home = () => {
@@ -754,9 +765,9 @@ VIEWS.home = () => {
     <div class="section-title">📱 מכשירים</div>
     <div class="card tight">${(st.devices || []).map((d) => {
       const c = child(d.active_child_id) || (kids.length === 1 ? kids[0] : null);
-      return `<div class="li click" data-dev="${d.id}"><div style="font-size:28px">📱</div><div class="grow">
+      return `<div class="li click" data-dev="${d.id}"><div style="font-size:28px">${osOf(d).managed ? '🛡️' : '📱'}</div><div class="grow">
         <div class="t">${esc(d.name)}${d.id === S.boot.deviceId ? ' <span class="badge">המכשיר הזה</span>' : ''}${d.locked ? ' <span class="badge bad">נעול</span>' : ''}</div>
-        <div class="s"><span class="dot ${isOnline(d) ? 'on' : ''}"></span> ${isOnline(d) ? 'מחובר עכשיו' : 'נראה ' + ago(d.last_seen)}${d.battery > 0 ? ' · 🔋' + d.battery + '%' : ''}</div></div>
+        <div class="s"><span class="dot ${isOnline(d) ? 'on' : ''}"></span> ${isOnline(d) ? 'מחובר עכשיו' : 'נראה ' + ago(d.last_seen)}${batt(d)}${osOf(d).managed ? ' · 🛡️ מנוהל' : ''}</div></div>
         ${c ? avatar(c, 'sm') : '<span class="small muted">לא משויך</span>'}</div>`;
     }).join('') || '<div class="empty">אין מכשירים</div>'}</div>
     <button class="btn" id="pair">＋ חיבור מכשיר של ילד</button>
@@ -766,7 +777,8 @@ VIEWS.home = () => {
   if ($('#pushbanner')) $('#pushbanner').onclick = () => go('family');
   if ($('#updbanner')) $('#updbanner').onclick = () => go('family');
   $('#add').onclick = () => go('childForm', { first: false });
-  $('#pair').onclick = () => showCode('device');
+  $('#pair').onclick = () => pairChoice();
+  wireManaged();
   if ($('#kid')) $('#kid').onclick = () => A.close();
   if ($('#exit')) $('#exit').onclick = () => A.exitKidMode();
   $$('[data-dev]').forEach((r) => r.onclick = () => deviceSheet(r.dataset.dev));
@@ -774,6 +786,7 @@ VIEWS.home = () => {
     const c = child(card.dataset.child);
     card.onclick = (e) => { if (!e.target.closest('button')) go('child', { id: c.id }); };
     $('[data-a="lock"]', card).onclick = () => lockChild(c);
+    if ($('[data-a="live"]', card)) $('[data-a="live"]', card).onclick = () => liveView(bestDevice(c), c);
     $('[data-a="extra"]', card).onclick = async () => {
       try { await rpc('give_extra', { p_token: token(), p_child_id: c.id, p_day: today(), p_minutes: 15 }); toast('נוספו 15 דקות ✓'); refresh(true); }
       catch (e) { toast(errText(e)); }
@@ -781,6 +794,14 @@ VIEWS.home = () => {
     $('[data-a="heart"]', card).onclick = () => stickerSheet(devicesOf(c), c);
   });
 };
+function pairChoice() {
+  sheet(`<h3>＋ חיבור מכשיר של ילד</h3>
+    <button class="big-choice" id="pc1"><div class="e">🛡️</div><div><b>טאבלט ילד מנוהל</b><span>הטאבלט כולו הופך לעולם של הילד. בלי גוגל והגדרות, עם צפייה חיה. דורש איפוס.</span></div></button>
+    <button class="big-choice" id="pc2"><div class="e">📱</div><div><b>מכשיר רגיל</b><span>מתקינים את האפליקציה ומקלידים קוד. בלי איפוס.</span></div></button>`, (el, close) => {
+    $('#pc1', el).onclick = () => { close(); provisionSheet(); };
+    $('#pc2', el).onclick = () => { close(); showCode('device'); };
+  });
+}
 async function lockChild(c) {
   const devs = devicesOf(c);
   if (!devs.length) return toast('אין מכשיר משויך לילד');
@@ -853,13 +874,16 @@ function deviceSheet(id) {
   const kids = S.st.children || [];
   const now = nowInfo(isOnline(d) ? d.now_doing : null);
   sheet(`<h3>📱 ${esc(d.name)}</h3>
-    <div class="small muted" style="margin-top:-8px;margin-bottom:12px"><span class="dot ${isOnline(d) ? 'on' : ''}"></span> ${isOnline(d) ? 'מחובר עכשיו' : 'נראה ' + ago(d.last_seen)}${d.battery > 0 ? ' · 🔋' + d.battery + '%' : ''}${d.app_version ? ' · גרסה ' + esc(d.app_version) : ''}${now ? ' · ' + esc(now.t) : ''}</div>
+    <div class="small muted" style="margin-top:-8px;margin-bottom:12px"><span class="dot ${isOnline(d) ? 'on' : ''}"></span> ${isOnline(d) ? 'מחובר עכשיו' : 'נראה ' + ago(d.last_seen)}${batt(d)}${d.app_version ? ' · גרסה ' + esc(d.app_version) : ''}${now ? ' · ' + esc(now.t) : ''}</div>
+    ${osOf(d).managed ? `<div class="managed-badge">🛡️ טאבלט מנוהל${osOf(d).model ? ' · ' + esc(osOf(d).model) : ''}</div>` : ''}
+    <button class="btn" id="dlive">👀 צפייה חיה במסך</button>
     <div class="card tight">${sw('dlock', d.locked, '🔒 נעילה', 'הילד יראה מסך מנוחה עד שתשחררו')}</div>
     <label class="f">מי משתמש במכשיר</label>
     <div class="row wrap">${kids.map((c) => `<button class="chip-btn ${d.active_child_id === c.id ? 'on' : ''}" data-k="${c.id}">${esc(c.avatar)} ${esc(c.name)}</button>`).join('')}</div>
     <label class="f">שליחה למכשיר</label>
     <div class="sticker-grid">${STICKERS.slice(0, 5).map((s) => `<button data-s="${s}">${s}</button>`).join('')}</div>
     <button class="btn secondary" id="ring" style="margin-top:12px">🔔 צלצל כדי למצוא את המכשיר</button>
+    ${osOf(d).managed ? '<button class="btn secondary" id="reboot">🔄 הפעלה מחדש של הטאבלט</button>' : ''}
     ${pushReadiness(d)}
     <label class="f">שם המכשיר</label><div class="row"><input class="input grow" id="nm" value="${esc(d.name)}" maxlength="30"><button class="btn small" id="svn">שמירה</button></div>
     <button class="btn danger" id="rm" style="margin-top:18px">הסרת המכשיר מהמשפחה</button>`, (el, close) => {
@@ -874,6 +898,11 @@ function deviceSheet(id) {
       catch (e) { toast(errText(e)); }
     });
     $('#ring', el).onclick = () => ringDevice(d.id);
+    $('#dlive', el).onclick = () => { close(); liveView(d, child(d.active_child_id)); };
+    if ($('#reboot', el)) $('#reboot', el).onclick = async () => {
+      if (!(await confirmBox('להפעיל מחדש את הטאבלט?', 'הוא ייכבה וידלק שוב תוך דקה, ויחזור לעולם של הילד.', 'הפעלה מחדש'))) return;
+      try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'reboot', p_payload: {} }); toast('🔄 נשלח. הטאבלט יופעל מחדש'); } catch (e) { toast(errText(e)); }
+    };
     $('#svn', el).onclick = () => upd({ name: $('#nm', el).value.trim() }, 'נשמר ✓');
     $('#rm', el).onclick = async () => {
       close();
@@ -886,10 +915,164 @@ function deviceSheet(id) {
   });
 }
 
+// ---------------- צפייה חיה ----------------
+const SB_URL = 'https://lkfoivrsdvcnycokxsbk.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxrZm9pdnJzZHZjbnljb2t4c2JrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODY5MTIsImV4cCI6MjExMjQ2MjkxMn0.wYpUfGCGwhEoHZgSg_HC8l2I7yipYxjikF_mn8SXrRo';
+/** ערוץ שידור (Realtime) לקבלת תמונות המסך מהטאבלט */
+function realtimeChannel(topic, onMsg) {
+  let ws, hb, ref = 0, closed = false, retry;
+  const open = () => {
+    ws = new WebSocket(SB_URL.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + SB_KEY + '&vsn=1.0.0');
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ topic: 'realtime:' + topic, event: 'phx_join', ref: String(++ref), join_ref: '1',
+        payload: { config: { broadcast: { ack: false, self: false }, presence: { enabled: false }, private: false } } }));
+      hb = setInterval(() => { try { ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++ref) })); } catch (e) {} }, 25000);
+    };
+    ws.onmessage = (e) => {
+      try { const m = JSON.parse(e.data); if (m.event === 'broadcast' && m.payload) onMsg(m.payload.event, m.payload.payload || {}); } catch (err) {}
+    };
+    ws.onclose = () => { clearInterval(hb); if (!closed) retry = setTimeout(open, 1500); };
+  };
+  open();
+  return { close() { closed = true; clearInterval(hb); clearTimeout(retry); try { ws.close(); } catch (e) {} } };
+}
+const randHex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, '0')).join('');
+/** המכשיר הכי רלוונטי של הילד (מחובר, ואחרון שנראה) */
+function bestDevice(c) {
+  const devs = devicesOf(c).slice().sort((a, b) => (isOnline(b) - isOnline(a)) || (Date.parse(b.last_seen || 0) - Date.parse(a.last_seen || 0)));
+  return devs[0] || null;
+}
+/** מסך מלא: רואים בזמן אמת את המסך של הילד */
+function liveView(d, c) {
+  if (!d) return toast('אין מכשיר משויך');
+  const topic = 'live_' + randHex(12);
+  const name = c ? c.name : d.name;
+  const layer = document.createElement('div');
+  layer.className = 'live';
+  layer.innerHTML = `<div class="live-top"><span class="rec"></span><div class="grow"><b>צפייה חיה · ${esc(name)}</b><div class="small" id="lvsub">${esc(d.name)}</div></div><button class="icon-btn" id="lvx" aria-label="סגירה">✕</button></div>
+    <div class="live-screen"><img id="lvimg" alt=""><div class="live-msg" id="lvmsg"><div class="spinner"></div>מתחבר ל${esc(d.name)}...</div></div>
+    <div class="live-doing" id="lvdoing"></div>
+    <div class="live-act"><button data-l="heart">💌 שלח לב</button><button data-l="ring">🔔 צלצול</button><button data-l="lock">🔒 נעילה</button></div>`;
+  document.body.appendChild(layer);
+  let lastFrame = 0, frames = 0;
+  const img = $('#lvimg', layer), msg = $('#lvmsg', layer);
+  const showMsg = (t) => { msg.innerHTML = t; msg.style.display = 'flex'; };
+  const ch = realtimeChannel(topic, (ev, p) => {
+    if (ev !== 'frame') return;
+    lastFrame = Date.now();
+    const now = nowInfo(p.doing);
+    $('#lvdoing', layer).innerHTML = now ? `${now.e} ${esc(now.t)}` : '';
+    if (p.off) { showMsg('😴 המסך של הטאבלט כבוי עכשיו'); img.style.opacity = 0.25; return; }
+    if (p.i) { img.src = 'data:image/jpeg;base64,' + p.i; img.style.opacity = 1; msg.style.display = 'none'; frames++; }
+  });
+  const ping = async () => {
+    try {
+      const r = await rpc('live_ping', { p_token: token(), p_device_id: d.id, p_topic: topic });
+      if (!frames && r && !r.online) showMsg('📴 הטאבלט לא מחובר כרגע. אם הוא דולק עם אינטרנט, התמונה תופיע תוך כמה שניות');
+    } catch (e) { showMsg(esc(errText(e))); }
+  };
+  ping();
+  const t1 = setInterval(ping, 12000);
+  const t2 = setInterval(() => { if (frames && Date.now() - lastFrame > 9000) showMsg('⏳ החיבור לטאבלט איטי...'); }, 3000);
+  const close = () => { clearInterval(t1); clearInterval(t2); ch.close(); layer.remove(); window.removeEventListener('popstate', close); _liveClose = null; };
+  _liveClose = close;
+  $('#lvx', layer).onclick = close;
+  $$('[data-l]', layer).forEach((b) => b.onclick = async () => {
+    const a = b.dataset.l;
+    if (a === 'ring') return ringDevice(d.id);
+    if (a === 'lock') { try { await rpc('update_device', { p_token: token(), p_device_id: d.id, p_patch: { locked: true } }); toast('🔒 ננעל'); } catch (e) { toast(errText(e)); } return; }
+    if (a === 'heart') { try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'sticker', p_payload: { emoji: '💌' } }); toast('נשלח 💌'); } catch (e) { toast(errText(e)); } }
+  });
+  window.addEventListener('popstate', close);
+  return close;
+}
+
+// ---------------- טאבלט ילד מנוהל ----------------
+const APK_URL = 'https://oherh110-hub.github.io/Tv-parents/app/KidLauncher.apk';
+const APK_SIG = '1XhiFhv1g8aHmn6kLA1wrWQdU1i3J1FMdgV2gUJ1os4';
+function provisionJson(code, childId, ssid, pw) {
+  const j = {
+    'android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME': 'com.example.kidlauncher/.AdminReceiver',
+    'android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION': APK_URL,
+    'android.app.extra.PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM': APK_SIG,
+    'android.app.extra.PROVISIONING_SKIP_ENCRYPTION': true,
+    'android.app.extra.PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED': true,
+    'android.app.extra.PROVISIONING_TIME_ZONE': 'Asia/Jerusalem',
+    'android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE': { code, child: childId || '' },
+  };
+  if (ssid) {
+    j['android.app.extra.PROVISIONING_WIFI_SSID'] = ssid;
+    j['android.app.extra.PROVISIONING_WIFI_SECURITY_TYPE'] = pw ? 'WPA' : 'NONE';
+    if (pw) j['android.app.extra.PROVISIONING_WIFI_PASSWORD'] = pw;
+  }
+  return JSON.stringify(j);
+}
+function provisionSheet() {
+  const kids = S.st?.children || [];
+  let kid = kids.length === 1 ? kids[0].id : '';
+  sheet(`<h3>🛡️ טאבלט ילד מנוהל</h3>
+    <p class="small" style="line-height:1.7;margin-top:-6px">הטאבלט הופך כולו לעולם של הילד: נדלק ישר לאפליקציה, בלי גוגל, חנות, הגדרות, דפדפן והתקנות, ואי אפשר לצאת או לאפס.
+      אתם רואים הכל מכאן, כולל צפייה חיה במסך. <b>צריך לאפס את הטאבלט</b> (כל מה שעליו נמחק).</p>
+    <label class="f">לאיזה ילד הטאבלט?</label>
+    <div class="row wrap">${kids.map((c) => `<button class="chip-btn ${kid === c.id ? 'on' : ''}" data-pk="${c.id}">${esc(c.avatar)} ${esc(c.name)}</button>`).join('')}</div>
+    <label class="f">רשת Wi-Fi בבית (כדי שהטאבלט יתחבר לבד)</label>
+    <input class="input" id="pssid" placeholder="שם הרשת" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input class="input" id="ppw" type="password" placeholder="סיסמת הרשת" autocomplete="off" style="margin-top:8px">
+    <div class="small muted" style="margin-top:6px">הסיסמה נכנסת רק לתוך הקוד שעל המסך שלכם. היא לא נשמרת ולא נשלחת לשום מקום.</div>
+    <button class="btn" id="pgo" style="margin-top:14px">יצירת קוד ההגדרה</button>`, (el) => {
+    $$('[data-pk]', el).forEach((b) => b.onclick = () => { kid = b.dataset.pk; $$('[data-pk]', el).forEach((x) => x.classList.toggle('on', x === b)); });
+    $('#pgo', el).onclick = async () => {
+      if (kids.length > 1 && !kid) return toast('בחרו ילד');
+      let r;
+      try { r = await rpc('create_code', { p_token: token(), p_kind: 'provision' }); } catch (e) { return toast(errText(e)); }
+      const ssid = $('#pssid', el).value.trim(), pw = $('#ppw', el).value;
+      const payload = provisionJson(r.code, kid, ssid, pw);
+      sheet(`<h3>🛡️ סורקים את הקוד הזה בטאבלט</h3>
+        <div class="qrbox big">${qrSvg(payload, 4, 'L')}</div>
+        <ol class="steps">
+          <li><b>איפוס:</b> בטאבלט ← הגדרות ← מערכת ← אפשרויות איפוס ← <b>מחיקת כל הנתונים</b>.</li>
+          <li>כשהוא נדלק מחדש, במסך הפתיחה הראשון ("ברוכים הבאים"): <b>לוחצים 6 פעמים מהר</b> על אותו מקום ריק במסך.</li>
+          <li>נפתחת מצלמה (אם הוא מבקש Wi-Fi, מתחברים): מכוונים אל הקוד הזה.</li>
+          <li>מאשרים "המכשיר הזה שייך לארגון" / "המשך". הטאבלט מוריד את "הטלוויזיה שלי" ומתחבר לבד ${kid ? 'ל' + esc((kids.find((c) => c.id === kid) || {}).name || 'ילד') : 'למשפחה'}.</li>
+          <li>בסוף הוא נדלק ישר לעולם של הילד. כדאי לחבר אותו לחשמל בזמן ההגדרה.</li>
+        </ol>
+        <details class="small" style="margin-top:10px;line-height:1.6"><summary><b>לא נפתחה מצלמה אחרי 6 לחיצות?</b></summary>
+          יש טאבלטים שלא תומכים בהגדרה מקוד. אפשר דרך מחשב: אחרי האיפוס מדלגים על חשבון גוגל, מתקינים את האפליקציה, מפעילים "ניפוי באגים ב-USB", ובמחשב מריצים:<br>
+          <code dir="ltr" style="display:block;margin-top:6px;user-select:all">adb shell dpm set-device-owner com.example.kidlauncher/.AdminReceiver</code>
+          ואז מחברים את הטאבלט למשפחה עם קוד רגיל.</details>
+        <div class="small muted center" style="margin-top:10px">הקוד בתוקף 24 שעות ולמכשיר אחד · לחיצה על הקוד מגדילה אותו</div>`, (el2) => {
+        const q = $('.qrbox.big', el2);
+        q.onclick = () => q.classList.toggle('full');
+      });
+    };
+  });
+}
+/** בטאבלט המנוהל עצמו (אחרי קוד הורים): הגדרות מערכת לזמן קצר ושחרור */
+function managedSection() {
+  let os = null;
+  try { os = JSON.parse(A.kidOs()); } catch (e) {}
+  if (!os || !os.managed) return '';
+  return `<div class="section-title">🛡️ הטאבלט הזה מנוהל</div><div class="card tight">
+    <div class="li"><div style="font-size:26px">🔐</div><div class="grow"><div class="t">נעול לעולם של הילד</div><div class="s" style="line-height:1.5">בלי גוגל, חנות, הגדרות והתקנות. עדכונים מותקנים לבד כשהמסך כבוי.</div></div></div>
+    <div class="li click" data-sys="wifi"><div style="font-size:24px">📶</div><div class="grow"><div class="t">Wi-Fi</div><div class="s">פתוח ל-10 דקות, ואז ננעל שוב</div></div><span class="muted">›</span></div>
+    <div class="li click" data-sys="display"><div style="font-size:24px">🔆</div><div class="grow"><div class="t">מסך ובהירות</div></div><span class="muted">›</span></div>
+    <div class="li click" data-sys="sound"><div style="font-size:24px">🔊</div><div class="grow"><div class="t">צלילים</div></div><span class="muted">›</span></div>
+    <div class="li click" data-sys="all"><div style="font-size:24px">⚙️</div><div class="grow"><div class="t">כל ההגדרות של הטאבלט</div></div><span class="muted">›</span></div>
+    <div class="li click" id="release"><div style="font-size:24px">🔓</div><div class="grow"><div class="t" style="color:#D84315">שחרור הטאבלט</div><div class="s">חוזר להיות טאבלט רגיל (גוגל, חנות, הגדרות)</div></div><span class="muted">›</span></div>
+  </div>`;
+}
+function wireManaged() {
+  if (S.boot && S.boot.isOwner) $$('#exit').forEach((e) => e.remove());
+  $$('[data-sys]').forEach((b) => b.onclick = () => A.openSystemSettings(b.dataset.sys));
+  if ($('#release')) $('#release').onclick = async () => {
+    if (await confirmBox('לשחרר את הטאבלט?', 'הטאבלט יחזור להיות רגיל: גוגל, חנות והגדרות יחזרו, והילד יוכל לצאת מהאפליקציה. אפשר להפוך אותו שוב למנוהל רק אחרי איפוס.', 'שחרור', true)) A.releaseDevice();
+  };
+}
+
 // ---------------- QR ----------------
-function qrSvg(text, cell = 7) {
+function qrSvg(text, cell = 7, level = 'M') {
   try {
-    const q = qrcode(0, 'M');
+    const q = qrcode(0, level);
     q.addData(text);
     q.make();
     return q.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
@@ -1266,7 +1449,7 @@ function speechInsights(speech) {
 function eventRow(e) {
   const d = e.data || {};
   const t = hhmm(e.at);
-  const g = [...GAMES, ...WORD_GAMES].find((x) => x.id === d.game);
+  const g = [...GAMES, ...WORD_GAMES, ...KID_APPS].find((x) => x.id === d.game);
   switch (e.type) {
     case 'watch':
       return `<div class="li">${d.thumb ? `<img class="vthumb" src="${esc(d.thumb)}" alt="">` : '<div style="font-size:28px">▶️</div>'}<div class="grow"><div class="t" style="font-size:14px;line-height:1.35">${esc(d.title || 'סרטון')}</div><div class="s">${esc(d.channel || '')} · ${fmtSec(d.seconds)} · ${t}</div></div></div>`;
@@ -1605,6 +1788,8 @@ TAB.play = (c, el) => {
   el.innerHTML = `
     <div class="card tight">${sw('gon', s.gamesOn !== false, '🎮 משחקים', 'הלחצן "משחקים" במסך של הילד')}</div>
     <div class="card tight">${GAMES.map((g) => sw('g_' + g.id, enabled.includes(g.id), `${g.e} ${g.n}`, g.d)).join('')}</div>
+    <div class="section-title">📱 אפליקציות במסך הבית</div>
+    <div class="card tight">${KID_APPS.map((a) => sw('ap_' + a.id, !(s.appsOff || []).includes(a.id), `${a.e} ${a.n}`, a.d)).join('')}</div>
     <div class="section-title">🗣️ מילים ודיבור</div>
     <div class="card tight">${sw('won', s.words !== false, '🗣️ מילים ודיבור', 'הלחצן "מדברים" במסך של הילד')}${WORD_GAMES.map((g) => sw('g_' + g.id, enabled.includes(g.id), `${g.e} ${g.n}`, g.d)).join('')}</div>
     <div class="card">
@@ -1620,6 +1805,13 @@ TAB.play = (c, el) => {
     <div class="card"><div class="row"><div class="grow"><b>🎤 מיקרופון בטלפון הזה</b><div class="small muted">${mic ? 'מאושר ✓ הטלפון יקשיב לילד וייתן כוכבים' : 'לא מאושר. בלי מיקרופון הילד שומע וחוזר, בלי בדיקה'}</div></div>${mic ? '' : '<button class="chip-btn on" id="mic">אישור</button>'}</div>
       <div class="small muted" style="margin-top:8px">בטאבלט של הילד מאשרים את המיקרופון במסך "הורים" שבו.</div></div>`;
   $('#gon', el).onchange = (e) => setS(c, 'gamesOn', e.target.checked);
+  KID_APPS.forEach((a) => {
+    $('#ap_' + a.id, el).onchange = (e) => {
+      const off = (s.appsOff || []).filter((x) => x !== a.id);
+      if (!e.target.checked) off.push(a.id);
+      setS(c, 'appsOff', off);
+    };
+  });
   $('#won', el).onchange = (e) => setS(c, 'words', e.target.checked);
   [...GAMES, ...WORD_GAMES].forEach((g) => {
     $('#g_' + g.id, el).onchange = (e) => {
@@ -1739,6 +1931,7 @@ VIEWS.family = () => {
       <div class="li click" id="sec"><div class="grow"><div class="t">🛡️ "בקש קוד לפני ביטול הצמדה"</div><div class="s">מומלץ להפעיל בהגדרות הטלפון: אבטחה ← הצמדת אפליקציה</div></div><span class="muted">›</span></div>
       ${boot.isOwner ? '<div class="li click" id="apps"><div class="grow"><div class="t">📲 אפליקציות מותרות</div><div class="s">מצב Device Owner</div></div><span class="muted">›</span></div>' : ''}
     </div>`}
+    ${managedSection()}
     ${updateSection()}
     ${boot.fromKid ? '<button class="btn" id="kid">↩ חזרה לילד</button><button class="btn secondary" id="exit">🚪 יציאה ממצב ילד</button>' : ''}
     <div class="section-title">🔐 קוד שחזור</div>
@@ -1758,6 +1951,7 @@ VIEWS.family = () => {
   $('#addme').onclick = () => showCode('session');
   wirePush();
   wireUpdate();
+  wireManaged();
   if (myVersion() && !S.upd.checked && !S.upd.busy) { S.upd.busy = true; A.updateCheck(); setTimeout(() => (S.upd.busy = false), 8000); }
   $('#credits').onclick = () => {
     let cr = {}, sc = {};
