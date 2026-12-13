@@ -962,6 +962,7 @@ function liveView(d, c) {
     lastFrame = Date.now();
     const now = nowInfo(p.doing);
     $('#lvdoing', layer).innerHTML = now ? `${now.e} ${esc(now.t)}` : '';
+    if (p.web) { showMsg(`📱 באייפון ובאייפד אי אפשר לראות את המסך עצמו.<br><br>${now ? `עכשיו: <b>${now.e} ${esc(now.t)}</b>` : ''}${p.off ? '<br>😴 האפליקציה סגורה כרגע' : ''}`); return; }
     if (p.off) { showMsg('😴 המסך של הטאבלט כבוי עכשיו'); img.style.opacity = 0.25; return; }
     if (p.i) { img.src = 'data:image/jpeg;base64,' + p.i; img.style.opacity = 1; msg.style.display = 'none'; frames++; }
   });
