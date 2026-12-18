@@ -637,7 +637,7 @@
    "kind": "word",
    "model": "אָדוֹם|צֶבַע *אָדוֹם*!|אָדוֹם",
    "q": "אֵיפֹה אָדוֹם?",
-   "img": "car"
+   "img": "red"
   },
   {
    "id": "blue",
@@ -661,7 +661,7 @@
    "kind": "word",
    "model": "צָהוֹב|צֶבַע *צָהוֹב*!|צָהוֹב",
    "q": "אֵיפֹה צָהוֹב?",
-   "img": "banana"
+   "img": "yellow"
   },
   {
    "id": "green",
@@ -673,7 +673,7 @@
    "kind": "word",
    "model": "יָרוֹק|צֶבַע *יָרוֹק*!|יָרוֹק",
    "q": "אֵיפֹה יָרוֹק?",
-   "img": "frog"
+   "img": "green"
   },
   {
    "id": "orange",
@@ -685,7 +685,7 @@
    "kind": "word",
    "model": "כָּתוֹם|צֶבַע *כָּתוֹם*!|כָּתוֹם",
    "q": "אֵיפֹה כָּתוֹם?",
-   "img": "carrot"
+   "img": "orange"
   },
   {
    "id": "purple",
@@ -745,7 +745,7 @@
    "kind": "word",
    "model": "חוּם|צֶבַע *חוּם*!|חוּם",
    "q": "אֵיפֹה חוּם?",
-   "img": "bear"
+   "img": "brown"
   },
   {
    "id": "n1",
@@ -2623,16 +2623,6 @@
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:House_sparrow_male_in_Prospect_Park_(53532).jpg"
   },
-  "black": {
-   "artist": "Desaix83, d'après le travail de Chrizwheatley",
-   "license": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Retriever_Du_Labrador.jpg"
-  },
-  "blue": {
-   "artist": "mattbuck (category)",
-   "license": "CC BY-SA 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Bristol_Balloon_Fiesta_2009_MMB_08_G-OSAT.jpg"
-  },
   "book": {
    "artist": "Ch. Maderthoner",
    "license": "CC0",
@@ -2948,11 +2938,6 @@
    "license": "CC BY 2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Ara_ararauna_Luc_Viatour.jpg"
   },
-  "pink": {
-   "artist": "Giles Laurent",
-   "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:003_Greater_flamingo_close-up_in_the_Camargue_Photo_by_Giles_Laurent.jpg"
-  },
   "pizza": {
    "artist": "Rjcastillo",
    "license": "CC BY-SA 4.0",
@@ -2972,11 +2957,6 @@
    "artist": "Michael Hays",
    "license": "CC BY 2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Australian_Cattle_Dog_sitting.jpg"
-  },
-  "purple": {
-   "artist": "掬茶",
-   "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Lavender_field_in_Misato_Town,_Akita_20180624e.jpg"
   },
   "rabbit": {
    "artist": "Горбунова М.С.",
@@ -3257,11 +3237,6 @@
    "artist": "John Phelan",
    "license": "CC BY-SA 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Slice_of_Watermelon_from_Wilson_Farm,_Lexington_MA.jpg"
-  },
-  "white": {
-   "artist": "Alvesgaspar",
-   "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Swan_September_2015-1.jpg"
   },
   "yes": {
    "artist": "Alexis Lours",

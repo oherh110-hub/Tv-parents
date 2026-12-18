@@ -85,6 +85,17 @@ button { font: inherit; border: 0; background: none; color: inherit; padding: 0;
 .player .hint { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); z-index: 3; background: rgba(0,0,0,.6); border-radius: 20px; padding: 12px 20px; font-size: 22px; font-weight: 800; text-align: center; pointer-events: none; }
 .player .pp { position: absolute; inset: 0; margin: auto; width: 110px; height: 110px; border-radius: 50%; background: rgba(0,0,0,.55); z-index: 3; display: none; align-items: center; justify-content: center; font-size: 54px; pointer-events: none; }
 .player.paused .pp { display: flex; }
+.player .endscr { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(30,27,75,.95), rgba(59,42,122,.95)); animation: endIn .22s ease-out both; }
+.player .endscr .star { font-size: 110px; line-height: 1; animation: starPop .45s .1s cubic-bezier(.34,1.8,.64,1) both; }
+.player .endscr .done { color: #fff; font-size: 44px; font-weight: 900; margin: 10px 0 28px; }
+.player .endscr .choices { display: flex; gap: 28px; }
+.player .endscr .ch { width: 150px; height: 150px; border: 0; border-radius: 32px; color: #fff; font: inherit; font-size: 26px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 8px 20px rgba(0,0,0,.3); cursor: pointer; }
+.player .endscr .ch span { font-size: 60px; line-height: 1; }
+.player .endscr .again { background: #FF8A3D; }
+.player .endscr .home { background: #22B573; }
+@keyframes endIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes starPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .player .endscr, .player .endscr .star { animation: none; } }
 
 /* מילים */
 .cards { display: grid; grid-template-columns: repeat(var(--wc, 2), 1fr); gap: 14px; padding: 12px; }

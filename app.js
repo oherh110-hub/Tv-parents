@@ -228,8 +228,10 @@ function defaultSettings({ birthYear, gender, legacy }) {
   const s = {
     videos: true, channels: [], games: ALL_GAME_IDS.slice(), gamesOn: true, words: true,
     learn: { level: age <= 3 ? 1 : age <= 5 ? 2 : 3, cats: [] },
-    gender: gender || 'm', dailyLimit: 0, bedtime: { on: false, from: '19:30', to: '07:00' },
-    breakEvery: 0, videoColumns: 1, shorts: 'all', kidsOnly: false,
+    // ברירות מחדל לפי ההמלצות לגיל הרך (AAP): עד שעה מסך ביום, בלי מסך בשעה שלפני השינה,
+    // ובלי Shorts עד גיל 5 (גלילה אינסופית בלי סוף ברור). ההורה משנה הכל בלשונית הזמן ובסרטונים.
+    gender: gender || 'm', dailyLimit: 60, bedtime: { on: true, from: '19:30', to: '07:00' },
+    breakEvery: 0, videoColumns: 1, shorts: age <= 5 ? 'none' : 'all', kidsOnly: false,
   };
   if (legacy) {
     if (Array.isArray(legacy.channels)) s.channels = legacy.channels;
@@ -403,6 +405,7 @@ VIEWS.childForm = ({ first }) => {
       <label class="f">צבע</label><div class="swatches" id="cols">${COLORS.map((c, i) => `<button data-c="${c}" style="background:${c}" class="${i === 0 ? 'on' : ''}"></button>`).join('')}</div>
       <label class="f">שנת לידה</label><select class="input" id="by">${years.map((y) => `<option ${y === new Date().getFullYear() - 3 ? 'selected' : ''}>${y}</option>`).join('')}</select>
       <label class="f">בן או בת? (לניסוח המשפטים בלימוד הדיבור)</label>${seg('gender', [['m', '👦 בן'], ['f', '👧 בת']], 'm')}
+      <div class="small muted" style="margin-top:14px;line-height:1.5">⏳ נתחיל עם שעה מסך ביום ושעת שינה מ-19:30, לפי ההמלצות לגיל הרך. אפשר לשנות בכל רגע בלשונית הזמן.</div>
       ${legacyCount ? `<div class="badge ok" style="margin-top:14px">✓ ${legacyCount} הערוצים שהגדרת קודם יועברו לפרופיל</div>` : ''}
       <div class="err" id="err"></div>
     </div>
@@ -1404,6 +1407,7 @@ TAB.activity = (c, el) => {
       <div class="stat"><b>${todays.filter((e) => e.type === 'game').length}</b><span>משחקים</span></div>
       <div class="stat"><b>${speechToday.filter((e) => e.data?.ok).length}/${speechToday.length}</b><span>מילים</span></div>
     </div>
+    ${homePlay(c, evs)}
     ${speechInsights(speech)}
     <div class="section-title">🕘 מה היה</div>
     ${timeline(evs)}
@@ -1428,6 +1432,61 @@ function slpTips(c) {
       <b>זה תקין בגיל 3:</b> ר׳ מגיעה מאוחר, ש/ס/צ/ז מתייצבים רק לקראת גיל בית ספר, וצירופים כמו "סְפָּגֶטִי" בערך בגיל 4. לא מתקנים אותם עכשיו, רק משמיעים נכון.
     </div>
     <div class="small muted" style="margin-top:10px;line-height:1.5">מתי להתייעץ עם קלינאית תקשורת: אם בגיל 3 קשה להבין ${f ? 'ממנה' : 'ממנו'} יותר ממילה אחת מכל חמש, או שאין עדיין משפטים של 3 מילים.</div>
+  </div>`;
+}
+// ----- לשחק בבית: המילים שתורגלו באפליקציה + רעיון קצר למשחק יחד -----
+// פעוטות לומדים מילים הרבה יותר טוב באינטראקציה חיה עם מבוגר מאשר ממסך (Roseberry 2014),
+// לכן אחרי תרגול באפליקציה ההורה מקבל את אותן מילים ורעיון פשוט להמשיך איתן בבית.
+const HOME_PLAY = {
+  animals: ['🦁 ספארי בבית', (w, g) => `מחביאים בובות או תמונות של ${w} בחדר ושואלים "איפה ה…?". כש${g('הוא מוצא', 'היא מוצאת')}, אומרים את השם בשמחה ומוסיפים מילה: "כלב גדול!".`],
+  food: ['🍽️ מסעדה', (w, g) => `${g('הוא המלצר', 'היא המלצרית')} ואתם מזמינים: "אני רוצה ${w.split(', ')[0]}". בארוחה הבאה מראים על מה שבצלחת ואומרים את השם.`],
+  colors: ['🎨 מחפשים צבע', (w) => `בוחרים צבע אחד (${w.split(', ')[0]}) ומחפשים בבית דברים בצבע הזה. כל מציאה: "הנה עוד אחד! כדור ${w.split(', ')[0]}!".`],
+  numbers: ['🔢 סופרים יחד', () => 'סופרים מדרגות, כפיות על השולחן או קפיצות. לאט, עם האצבע על כל אחד, ובסוף אומרים את המספר האחרון חזק: "שלוש!".'],
+  body: ['🛁 במקלחת', (w) => `בזמן המקלחת או ההתלבשות מצביעים על ${w}, קודם אצלכם ואז אצל הילד, ושואלים "איפה ה…?".`],
+  clothes: ['👕 מתלבשים', (w, g) => `בבוקר נותנים ${g('לו', 'לה')} לבחור בין שני בגדים: "חולצה או מכנסיים?". מה ש${g('הוא בוחר', 'היא בוחרת')}, אומרים שוב: "חולצה! חולצה כחולה".`],
+  vehicles: ['🚌 מי רואה?', (w) => `בחלון או בטיול: "מי רואה ${w.split(', ')[0]}?". בבית, עם מכונית צעצוע: "נוסע… נוסע… עוצר!".`],
+  home: ['🎒 מה בתיק?', (w) => `שמים בתיק כמה חפצים מהבית (${w}) ושולפים אחד אחד בהפתעה: "מה זה? כוס!".`],
+  nature: ['🌳 טיול איסוף', () => 'יוצאים לכמה דקות ואוספים עלה, אבן ופרח. על כל אחד אומרים את השם ונוגעים: "עלה. עלה ירוק".'],
+  feelings: ['🪞 פרצופים במראה', (w, g) => `עושים יחד פרצוף שמח, עצוב וכועס מול המראה ושואלים "איך אני מרגיש?". כש${g('הוא עונה', 'היא עונה')}, מחזירים במשפט: "נכון, אני שמח!".`],
+  family: ['🖼️ מי בתמונה?', () => 'מסתכלים יחד בתמונות של המשפחה בטלפון או באלבום ושואלים "מי זה?". אם אין תשובה, עונים בעצמכם בשמחה ומחכים לתמונה הבאה.'],
+  polite: ['🧸 בבקשה ותודה', () => 'בארוחה משחקים עם בובה שמבקשת "בבקשה" ואומרת "תודה". הילדים מחקים את הבובה הרבה יותר בקלות מאשר בקשה ישירה.'],
+  needs: ['🙌 מחכים לבקשה', (w, g) => `שמים צעצוע אהוב קצת רחוק ומחכים בשקט כמה שניות ש${g('יבקש', 'תבקש')}. כל ניסיון, גם מילה אחת, מחזירים במשפט מלא: "רוצה כדור? הנה הכדור!".`],
+};
+function homePlay(c, evs) {
+  const cur = curriculum();
+  const byId = {};
+  (cur.items || []).forEach((i) => (byId[i.id] = i));
+  const f = c.settings?.gender === 'f';
+  const g = (m, w) => (f ? w : m);
+  const name = (i) => (f && i.he_f ? i.he_f : i.he);
+  // היום האחרון שבו היה תרגול מילים (בדרך כלל היום)
+  const words = evs.filter((e) => e.type === 'speech' || (e.type === 'game' && e.data?.game === 'find' && Array.isArray(e.data?.items)));
+  if (!words.length) return '';
+  const day = words.map((e) => dayKey(e.at)).sort().pop();
+  const seen = new Map();
+  words.filter((e) => dayKey(e.at) === day).forEach((e) => {
+    const ids = e.type === 'speech' ? [e.data?.item] : e.data.items;
+    ids.forEach((id) => {
+      const it = byId[id];
+      if (!it || it.cat === 'sounds' || it.cat === 'vsounds' || seen.has(id)) return; // חיקוי קולות לא נחשב תרגול מילים
+      seen.set(id, it);
+    });
+  });
+  const items = [...seen.values()];
+  if (!items.length) return '';
+  const cnt = {};
+  items.forEach((i) => (cnt[i.cat] = (cnt[i.cat] || 0) + 1));
+  const cat = Object.keys(cnt).filter((k) => HOME_PLAY[k]).sort((a, b) => cnt[b] - cnt[a])[0];
+  const inCat = items.filter((i) => i.cat === cat).slice(0, 3).map(name).join(', ');
+  const idea = cat ? HOME_PLAY[cat] : ['🔁 להחזיר את המילים', () => 'במהלך היום משלבים את המילים האלה בשיחה, בלי לבקש לחזור עליהן. פשוט להשמיע, להראות ולחכות.'];
+  const label = day === today() ? 'היום' : day === dayKey(new Date(Date.now() - 86400000).toISOString()) ? 'אתמול' : 'בפעם האחרונה';
+  return `<div class="section-title">🏡 לשחק בבית</div><div class="card">
+    <div class="small muted" style="margin-bottom:8px">המילים ש${esc(c.name || g('הוא', 'היא'))} ${g('תרגל', 'תרגלה')} ${label}:</div>
+    <div class="row wrap" style="gap:6px">${items.slice(0, 12).map((i) => `<span class="chip">${esc(i.emoji || '')} ${esc(name(i))}</span>`).join('')}</div>
+    <div style="margin-top:14px;background:#F1F8E9;border-radius:14px;padding:12px 14px">
+      <div class="t" style="font-weight:800;margin-bottom:4px">${idea[0]} · 5 דקות</div>
+      <div class="small" style="line-height:1.55">${esc(idea[1](inCat, g))}</div>
+    </div>
   </div>`;
 }
 function speechInsights(speech) {

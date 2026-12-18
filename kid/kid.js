@@ -728,7 +728,22 @@ V.player = (app, p) => {
     }
     played = 0;
   };
-  const playIdx = (i) => { if (closed) return; report(); index = (i + list.length) % list.length; doing(); if (player && player.loadVideoById) player.loadVideoById(list[index].id); };
+  // מסך "סיימנו" בסוף סרטון, בלי ניגון אוטומטי של הבא (ניגון אוטומטי מקשה על ילדים קטנים להפסיק)
+  let endTimer = null;
+  const hideEnd = () => { clearTimeout(endTimer); const x = $('.endscr', el); if (x) x.remove(); };
+  const showEnd = () => {
+    if (closed || $('.endscr', el)) return;
+    report();
+    const x = document.createElement('div');
+    x.className = 'endscr';
+    x.innerHTML = `<div class="star">🌟</div><div class="done">סיימנו!</div>
+      <div class="choices"><button class="ch again pop" aria-label="end_again"><span>🔁</span>שוב</button><button class="ch home pop" aria-label="end_home"><span>🏠</span>הביתה</button></div>`;
+    el.appendChild(x);
+    $('.again', x).onclick = () => { hideEnd(); try { player.seekTo(0, true); player.playVideo(); } catch (e) {} };
+    $('.home', x).onclick = () => window.Player && window.Player.close(true);
+    endTimer = setTimeout(() => window.Player && window.Player.close(true), 60000);
+  };
+  const playIdx = (i) => { if (closed) return; hideEnd(); report(); index = (i + list.length) % list.length; doing(); if (player && player.loadVideoById) player.loadVideoById(list[index].id); };
   doing();
   tick = setInterval(() => { if (player && player.getPlayerState && player.getPlayerState() === 1) played += 1; }, 1000);
   loadYT().then((YT) => {
@@ -738,7 +753,7 @@ V.player = (app, p) => {
       playerVars: { playsinline: 1, rel: 0, fs: 0, autoplay: 1, disablekb: 1, iv_load_policy: 3, modestbranding: 1, controls: 0 },
       events: {
         onReady: (e) => { if (closed) return; try { e.target.playVideo(); } catch (err) {} },
-        onStateChange: (e) => { if (closed) return; el.classList.toggle('paused', e.data === 2 || e.data === 5 || e.data === -1); if (e.data === 0 && list.length > 1) setTimeout(() => playIdx(index + 1), 1500); },
+        onStateChange: (e) => { if (closed) return; el.classList.toggle('paused', e.data === 2 || e.data === 5 || e.data === -1); if (e.data === 0) showEnd(); },
         onError: () => { if (closed) return; if (list.length > 1) setTimeout(() => playIdx(index + 1), 800); },
       },
     });
@@ -754,7 +769,7 @@ V.player = (app, p) => {
   });
   shield.addEventListener('click', () => { if (player && player.getPlayerState && !('ontouchstart' in window)) { const s = player.getPlayerState(); if (s === 1) player.pauseVideo(); else player.playVideo(); } });
   window.Player = { close: (nav = true) => {
-    if (closed) return; closed = true; clearInterval(tick); report();
+    if (closed) return; closed = true; clearInterval(tick); clearTimeout(endTimer); report();
     // קודם עוצרים ומסירים את הנגן מהמסך, ורק אחר כך משחררים אותו (אחרת יוטיוב זורק שגיאה על הודעות מאוחרות)
     const p = player; player = null;
     try { p && p.stopVideo && p.stopVideo(); } catch (e) {}
@@ -821,7 +836,7 @@ V.find = async (app, p) => {
   const cu = await curriculum();
   let pool = levelItems(cu).filter((i) => !p.cat || i.cat === p.cat);
   if (pool.length < 4) pool = levelItems(cu);
-  let stars = 0, locked = false, target = null;
+  let stars = 0, locked = false, target = null; const found = [];
   const started = Date.now();
   const round = () => {
     locked = false;
@@ -835,7 +850,7 @@ V.find = async (app, p) => {
       if (locked) return;
       const it = opts.find((o) => o.id === b.dataset.id);
       if (it.id === target.id) {
-        locked = true; stars++;
+        locked = true; stars++; if (!found.includes(target.id)) found.push(target.id);
         b.classList.add('ok');
         $('#st', app).textContent = '⭐'.repeat(stars % 5 || 5);
         const praise = rnd(['p/good1', 'p/good2', 'p/good3', 'p/good5', 'p/good4_' + gender()]);
@@ -848,7 +863,7 @@ V.find = async (app, p) => {
     }));
   };
   round();
-  cur.cleanup = () => logEvent('game', { game: 'find', seconds: Math.round((Date.now() - started) / 1000), score: stars });
+  cur.cleanup = () => logEvent('game', { game: 'find', seconds: Math.round((Date.now() - started) / 1000), score: stars, items: found });
 };
 
 // ---------- מחשבון ----------
