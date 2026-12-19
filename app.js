@@ -57,6 +57,7 @@ const KID_APPS = [
 ];
 /** משחקים גדולים לילדים גדולים יותר (ארוזים באפליקציה, עובדים בלי אינטרנט). age = מאיזה גיל מופעלים מעצמם */
 const WEB_GAMES = [
+  { id: 'play', e: '🧸', n: 'משחקי דמיון', d: 'מקלחת לבובה, ארוחה, גלידריה, רופא, פיצרייה ולילה טוב. משחק בסגנון קלינאית תקשורת: מילים, בקשות ותורות', age: 2 },
   { id: 'ants', e: '🐜', n: 'כפר הנמלים', d: 'בונים כפר נמלים, אוספים בלוטים ומגדלים את המושבה', age: 5 },
   { id: 'moto', e: '🏍️', n: 'אופנועים', d: 'רוכבים בכביש ובשטח, 13 אופנועים, מוסך ושדרוגים', age: 7 },
 ];
@@ -257,13 +258,17 @@ async function refresh(silent = false) {
 function scheduleSave(c) {
   setSaving('שומר...');
   clearTimeout(S.timers[c.id]);
-  S.timers[c.id] = setTimeout(async () => {
-    try {
-      const r = await rpc('save_child', { p_token: token(), p_child: { id: c.id, name: c.name, avatar: c.avatar, color: c.color, birth_year: c.birth_year ?? '', settings: c.settings } });
-      Object.assign(c, r);
-      setSaving('נשמר ✓');
-    } catch (e) { setSaving(''); toast('לא נשמר: ' + errText(e)); }
-  }, 450);
+  S.timers[c.id] = setTimeout(() => saveChildNow(c).catch(() => {}), 450);
+}
+/** שומר את הילד עכשיו (בלי לחכות), למשל אחרי חסימה מתוך הצפייה החיה */
+async function saveChildNow(c) {
+  clearTimeout(S.timers[c.id]);
+  setSaving('שומר...');
+  try {
+    const r = await rpc('save_child', { p_token: token(), p_child: { id: c.id, name: c.name, avatar: c.avatar, color: c.color, birth_year: c.birth_year ?? '', settings: c.settings } });
+    Object.assign(c, r);
+    setSaving('נשמר ✓');
+  } catch (e) { setSaving(''); toast('לא נשמר: ' + errText(e)); throw e; }
 }
 function setS(c, path, value) {
   const parts = path.split('.');
@@ -986,7 +991,10 @@ function realtimeChannel(topic, onMsg) {
     ws.onclose = () => { clearInterval(hb); if (!closed) retry = setTimeout(open, 1500); };
   };
   open();
-  return { close() { closed = true; clearInterval(hb); clearTimeout(retry); try { ws.close(); } catch (e) {} } };
+  return {
+    send(event, payload) { try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify({ topic: 'realtime:' + topic, event: 'broadcast', ref: String(++ref), join_ref: '1', payload: { type: 'broadcast', event, payload } })); return true; } } catch (e) {} return false; },
+    close() { closed = true; clearInterval(hb); clearTimeout(retry); try { ws.close(); } catch (e) {} },
+  };
 }
 const randHex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, '0')).join('');
 /** המכשיר הכי רלוונטי של הילד (מחובר, ואחרון שנראה) */
@@ -1004,14 +1012,16 @@ function liveView(d, c) {
   layer.innerHTML = `<div class="live-top"><span class="rec"></span><div class="grow"><b>צפייה חיה · ${esc(name)}</b><div class="small" id="lvsub">${esc(d.name)}</div></div><button class="icon-btn" id="lvx" aria-label="סגירה">✕</button></div>
     <div class="live-screen"><img id="lvimg" alt=""><div class="live-msg" id="lvmsg"><div class="spinner"></div>מתחבר ל${esc(d.name)}...</div></div>
     <div class="live-doing" id="lvdoing"></div>
-    <div class="live-act"><button data-l="heart">💌 שלח לב</button><button data-l="ring">🔔 צלצול</button><button data-l="lock">🔒 נעילה</button></div>`;
+    <div class="live-act"><button data-l="heart">💌 שלח לב</button><button data-l="ring">🔔 צלצול</button><button data-l="lock">🔒 נעילה</button></div>
+    <div class="live-act"><button data-l="home">🏠 החזרה למסך הבית</button><button data-l="block">🚫 לחסום את זה</button></div>`;
   document.body.appendChild(layer);
-  let lastFrame = 0, frames = 0;
+  let lastFrame = 0, frames = 0, lastDoing = null;
   const img = $('#lvimg', layer), msg = $('#lvmsg', layer);
   const showMsg = (t) => { msg.innerHTML = t; msg.style.display = 'flex'; };
   const ch = realtimeChannel(topic, (ev, p) => {
     if (ev !== 'frame') return;
     lastFrame = Date.now();
+    lastDoing = p.doing || null;
     const now = nowInfo(p.doing);
     $('#lvdoing', layer).innerHTML = now ? `${now.e} ${esc(now.t)}` : '';
     if (p.web) { showMsg(`📱 באייפון ובאייפד אי אפשר לראות את המסך עצמו.<br><br>${now ? `עכשיו: <b>${now.e} ${esc(now.t)}</b>` : ''}${p.off ? '<br>😴 האפליקציה סגורה כרגע' : ''}`); return; }
@@ -1035,7 +1045,60 @@ function liveView(d, c) {
     if (a === 'ring') return ringDevice(d.id);
     if (a === 'lock') { try { await rpc('update_device', { p_token: token(), p_device_id: d.id, p_patch: { locked: true } }); toast('🔒 ננעל'); } catch (e) { toast(errText(e)); } return; }
     if (a === 'heart') { try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'sticker', p_payload: { emoji: '💌' } }); toast('נשלח 💌'); } catch (e) { toast(errText(e)); } }
+    if (a === 'home') { if (sendHome()) toast('🏠 נשלח למסך הבית'); return; }
+    if (a === 'block') blockPop();
   });
+  // ---- להוציא את הילד ממה שנתקע בו, ולחסום תוכן שלא רוצים שיראה ----
+  const connected = () => lastFrame && Date.now() - lastFrame < 10000;
+  const sendHome = () => {
+    if (!connected()) { toast('הטאבלט עוד לא מחובר לצפייה. נסו שוב בעוד רגע'); return false; }
+    ch.send('cmd', { act: 'home' });
+    return true;
+  };
+  const blockPop = () => {
+    const kid = c || child(d.active_child_id);
+    const nd = lastDoing || {};
+    if (!kid) return toast('אין ילד פעיל בטאבלט הזה');
+    const opts = [];
+    if (nd.screen === 'video' && nd.id) {
+      const v = { id: nd.id, title: nd.title || '', thumb: nd.thumb || '' };
+      opts.push({ t: '🚫 לחסום את הסרטון הזה', run: () => hideVideo(kid, v) });
+      const chans = (kid.settings || {}).channels || [];
+      const chi = nd.channel ? chans.findIndex((x) => x.title === nd.channel) : -1;
+      if (chi >= 0) opts.push({ t: '🚫 לחסום את כל הערוץ ' + chans[chi].title, run: () => {
+        hideVideo(kid, v);
+        setS(kid, 'channels', chans.filter((_, i) => i !== chi));
+        if (S.feed) delete S.feed[kid.id];
+      } });
+    } else if ((nd.screen === 'games' || nd.screen === 'words') && nd.game) {
+      const g = [...HOME_APPS, ...WORD_GAMES, ...GAMES].find((x) => x.id === nd.game);
+      if (g) opts.push({ t: `🚫 לכבות את ${g.n}`, run: () => setHomeOn(kid, g.id, false) });
+    }
+    const now = nowInfo(nd);
+    const pop = document.createElement('div');
+    pop.className = 'live-pop';
+    pop.innerHTML = `<b>${now ? `${now.e} ${esc(now.t)}` : 'מה לחסום?'}</b>
+      ${nd.thumb ? `<img src="${esc(nd.thumb)}" alt="">` : ''}
+      ${opts.length ? `<div class="small">${esc(kid.name)} ${(kid.settings || {}).gender === 'f' ? 'תחזור' : 'יחזור'} למסך הבית, וזה ייעלם מהטאבלט. אפשר לבטל אחר כך בהגדרות.</div>`
+        : '<div class="small">כרגע אין כאן סרטון או משחק שאפשר לחסום. אפשר להחזיר למסך הבית.</div>'}
+      ${opts.map((o, i) => `<button class="danger" data-o="${i}">${esc(o.t)}</button>`).join('')}
+      ${opts.length ? '' : '<button data-o="home">🏠 החזרה למסך הבית</button>'}
+      <button data-o="x">ביטול</button>`;
+    layer.appendChild(pop);
+    $$('[data-o]', pop).forEach((b) => b.onclick = async () => {
+      const o = b.dataset.o;
+      pop.parentNode && pop.parentNode.removeChild(pop);
+      if (o === 'x') return;
+      if (o === 'home') { if (sendHome()) toast('🏠 נשלח למסך הבית'); return; }
+      opts[+o].run();
+      if (connected()) ch.send('cmd', { act: 'home' });
+      try {
+        await saveChildNow(kid);
+        ch.send('cmd', { act: 'sync' });
+        toast('🚫 נחסם ✓');
+      } catch (e) {}
+    });
+  };
   window.addEventListener('popstate', close);
   return close;
 }
@@ -1948,7 +2011,7 @@ TAB.play = (c, el) => {
   el.innerHTML = `
     <div class="card tight">${sw('gon', s.gamesOn !== false, '🎮 משחקים', 'הלחצן "משחקים" במסך של הילד')}</div>
     <div class="card tight">${GAMES.map((g) => sw('g_' + g.id, enabled.includes(g.id), `${g.e} ${g.n}`, g.d)).join('')}</div>
-    <div class="section-title">🕹️ משחקים לילדים גדולים יותר</div>
+    <div class="section-title">🕹️ משחקים גדולים</div>
     <div class="small muted" style="margin:-4px 4px 10px;line-height:1.6">נפתחים מעצמם מהגיל שכתוב ליד כל משחק${c.birth_year ? ` (${esc(c.name)} ${c.settings.gender === 'f' ? 'בת' : 'בן'} ${childAge(c)})` : ''}. אפשר להדליק לפני הגיל או לכבות.</div>
     <div class="card tight">${WEB_GAMES.map((g) => sw('wg_' + g.id, webOn(c, g), `${g.e} ${g.n} <span class="badge${childAge(c) >= g.age ? ' ok' : ''}">מגיל ${g.age}</span>`, g.d)).join('')}</div>
     <div class="section-title">📱 אפליקציות במסך הבית</div>

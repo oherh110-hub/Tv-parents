@@ -162,7 +162,12 @@ function liveRespond(topic) {
   if (!/^live_[a-f0-9]{24}$/.test(topic || '')) return;
   if (live && live.topic === topic) { live.until = Date.now() + 35000; return; }
   if (live) { clearInterval(live.t); live.ch.close(); }
-  const ch = channel(topic, () => {});
+  // ההורה שצופה יכול להחזיר למסך הבית, ואחרי חסימה לבקש סנכרון מיד
+  const ch = channel(topic, (ev, p) => {
+    if (ev !== 'cmd') return;
+    if (p.act === 'home') home();
+    else if (p.act === 'sync') sync();
+  });
   live = { topic, ch, until: Date.now() + 35000 };
   live.t = setInterval(() => {
     if (Date.now() > live.until) { clearInterval(live.t); live.ch.close(); live = null; return; }
@@ -562,7 +567,7 @@ function recentVideos() {
   const s = c.settings || {};
   const extras = new Set((s.extraVideos || []).map((v) => v.id));
   const chans = new Set((s.channels || []).map((ch) => ch.title));
-  const hidden = new Set(s.hiddenVideos || []);
+  const hidden = new Set((s.hiddenVideos || []).map((h) => (h && h.id) || h));
   const seen = new Set(); const out = [];
   for (const w of S.watch.slice().reverse()) {
     if (seen.has(w.v) || hidden.has(w.v) || !(extras.has(w.v) || chans.has(w.ch))) continue;
@@ -663,7 +668,7 @@ async function loadVideos(force) {
     fetched = (r && r.videos) || [];
   }
   const blocked = (Array.isArray(s.blockedWords) ? s.blockedWords : DEFAULT_BLOCKED).map((w) => String(w).toLowerCase()).filter(Boolean);
-  const hidden = new Set(s.hiddenVideos || []);
+  const hidden = new Set((s.hiddenVideos || []).map((h) => (h && h.id) || h));
   const shelfOf = {}; (s.channels || []).forEach((ch) => (shelfOf[ch.id] = ch.shelf || 'kids'));
   const picked = (s.extraVideos || []).map((o) => ({ id: o.id, title: o.title, channel: o.channel, thumb: o.thumb, shelf: o.shelf || 'picks', published: o.published }));
   const clean = fetched.map((v) => Object.assign({}, v, { shelf: shelfOf[v.channelId] || 'kids' }))
