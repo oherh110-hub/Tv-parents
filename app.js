@@ -55,6 +55,20 @@ const KID_APPS = [
   { id: 'calc', e: '🧮', n: 'מחשבון', d: 'ספרות, ועוד, פחות ושווה. כל לחיצה נאמרת בקול' },
   { id: 'photos', e: '📸', n: 'המשפחה שלי', d: 'אלבום תמונות המשפחה, כל תמונה אומרת את השם' },
 ];
+/** משחקים גדולים לילדים גדולים יותר (ארוזים באפליקציה, עובדים בלי אינטרנט). age = מאיזה גיל מופעלים מעצמם */
+const WEB_GAMES = [
+  { id: 'ants', e: '🐜', n: 'כפר הנמלים', d: 'בונים כפר נמלים, אוספים בלוטים ומגדלים את המושבה', age: 5 },
+  { id: 'moto', e: '🏍️', n: 'אופנועים', d: 'רוכבים בכביש ובשטח, 13 אופנועים, מוסך ושדרוגים', age: 7 },
+];
+/** כל מה שיכול להופיע במסך הבית של הילד, בסדר הרגיל */
+const HOME_APPS = [
+  { id: 'paint', e: '🎨', n: 'ציור' }, { id: 'balloons', e: '🎈', n: 'בלונים' }, { id: 'count', e: '🔢', n: 'כמה יש?' },
+  { id: 'memory', e: '🃏', n: 'זיכרון' }, { id: 'shadow', e: '🐘', n: 'מה מסתתר?' },
+  ...WEB_GAMES.map((g) => ({ id: g.id, e: g.e, n: g.n })),
+  { id: 'letters', e: 'אבג', n: 'אותיות' }, { id: 'calc', e: '🧮', n: 'מחשבון' }, { id: 'photos', e: '📸', n: 'המשפחה' },
+];
+/** תפקידי המשפחה, ואפשר כמה תמונות לכל תפקיד (שני סבים, שלושה אחים...) */
+const FAMILY_MAX = 9;
 const STICKERS = ['❤️', '😘', '⭐', '🌈', '🦄', '🎉', '👍', '🤗', '🍦', '🐶'];
 const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 const DEFAULT_BLOCKED = ['kill', 'killer', 'murder', 'horror', 'scary', 'creepy', 'gore', 'blood', 'death', 'dead', 'die', 'gun', 'shoot', 'shooting', 'war', 'zombie', 'ghost', 'nightmare', 'scream', 'fight', 'prank', 'huggy wuggy', 'poppy playtime', 'momo', 'granny', 'five nights', 'fnaf', 'squid game', 'mortal kombat', 'sex', 'porn', '18+', 'nsfw', 'curse', 'swear', 'רצח', 'הורג', 'הרג', 'מוות', 'מת', 'דם', 'אימה', 'מפחיד', 'מפחידה', 'אקדח', 'ירי', 'מלחמה', 'זומבי', 'רוח רפאים', 'סיוט', 'צרחות', 'אלימות', 'מכות', 'פיגוע', 'טרור', 'קללות', 'סקס'];
@@ -191,6 +205,41 @@ function ageText(c) {
   const girl = c.settings?.gender === 'f';
   if (a <= 0) return girl ? 'תינוקת' : 'תינוק';
   return (girl ? 'בת ' : 'בן ') + a;
+}
+const childAge = (c) => (c.birth_year ? new Date().getFullYear() - c.birth_year : 3);
+/** משחק גדול פועל אצל הילד? בחירת ההורה, ואם לא בחר - לפי הגיל */
+function webOn(c, g) {
+  const o = (c.settings || {}).webGames || {};
+  return g.id in o ? !!o[g.id] : childAge(c) >= g.age;
+}
+/** האם אפליקציה מופעלת במסך הבית (אותם כללים כמו בטאבלט) */
+function homeOn(c, id) {
+  const s = c.settings || {};
+  const wg = WEB_GAMES.find((g) => g.id === id);
+  if (wg) return s.gamesOn !== false && webOn(c, wg);
+  if (id === 'calc' || id === 'photos') return !(s.appsOff || []).includes(id);
+  const enabled = Array.isArray(s.games) ? s.games : ALL_GAME_IDS.slice();
+  if (id === 'letters') return s.words !== false && enabled.includes(id);
+  return s.gamesOn !== false && enabled.includes(id);
+}
+function setHomeOn(c, id, on) {
+  const s = c.settings;
+  const wg = WEB_GAMES.find((g) => g.id === id);
+  if (wg) { setS(c, 'webGames.' + id, on); return; }
+  if (id === 'calc' || id === 'photos') {
+    const off = (s.appsOff || []).filter((x) => x !== id);
+    if (!on) off.push(id);
+    setS(c, 'appsOff', off);
+    return;
+  }
+  const list = (Array.isArray(s.games) ? s.games : ALL_GAME_IDS.slice()).filter((x) => x !== id);
+  if (on) list.push(id);
+  setS(c, 'games', list);
+}
+/** סדר האפליקציות במסך הבית: מה שההורה סידר, ואחריו השאר בסדר הרגיל */
+function homeOrder(c) {
+  const saved = ((c.settings || {}).homeOrder || []).filter((id) => HOME_APPS.some((a) => a.id === id));
+  return saved.concat(HOME_APPS.map((a) => a.id).filter((id) => !saved.includes(id)));
 }
 async function refresh(silent = false) {
   try {
@@ -612,7 +661,7 @@ VIEWS.lost = () => {
 // ---------- בית (הורה) ----------
 function nowInfo(nd) {
   if (!nd || !nd.screen) return null;
-  const g = [...GAMES, ...WORD_GAMES, ...KID_APPS].find((x) => x.id === nd.game);
+  const g = [...GAMES, ...WORD_GAMES, ...KID_APPS, ...WEB_GAMES].find((x) => x.id === nd.game);
   switch (nd.screen) {
     case 'video': return { e: '▶️', t: 'צופה: ' + (nd.title || ''), img: nd.thumb };
     case 'videos': return { e: '📺', t: 'בוחר סרטון' };
@@ -1254,7 +1303,7 @@ function curriculumData() {
 const stockImg = (name) => (WEB() ? 'img/' : '../img/') + name + '.jpg';
 
 // ---------- ילד ----------
-const TABS = [['activity', '📊 פעילות'], ['videos', '📺 סרטונים'], ['play', '🎮 משחקים ולימוד'], ['family', '📸 תמונות וקול'], ['look', '🖼️ רקע'], ['time', '⏰ זמן'], ['profile', '🙂 פרופיל']];
+const TABS = [['activity', '📊 פעילות'], ['videos', '📺 סרטונים'], ['play', '🎮 משחקים ולימוד'], ['home', '🏠 מסך הבית'], ['family', '📸 תמונות וקול'], ['look', '🖼️ רקע'], ['time', '⏰ זמן'], ['profile', '🙂 פרופיל']];
 VIEWS.child = ({ id }) => {
   const c = child(id);
   if (!c) { back(); return; }
@@ -1269,15 +1318,18 @@ const TAB = {};
 
 // ----- רקע למסכים של הילד -----
 const BACKGROUNDS = [['sky', 'שמיים'], ['motocross', 'מוטוקרוס'], ['sea', 'ים'], ['forest', 'יער'], ['flowers', 'פרחים'], ['snow', 'שלג'], ['sunset', 'שקיעה'],
-  ['rainbow', 'קשת'], ['farm', 'חווה'], ['underwater', 'מתחת למים'], ['space', 'חלל'], ['drawn', 'מצויר']];
+  ['rainbow', 'קשת'], ['farm', 'חווה'], ['underwater', 'מתחת למים'], ['space', 'חלל'], ['drawn', 'מצויר'], ['family', 'המשפחה שלנו']];
 const bgUrl = (name) => (WEB() ? 'bg/' : '../bg/') + name + '.jpg';
 TAB.look = (c, el) => {
   const cur = (c.settings.theme || {}).bg || 'sky';
   el.innerHTML = `
     <div class="small muted" style="margin:2px 4px 12px;line-height:1.6">הרקע של המסכים של ${esc(c.name)}: מסך הבית, המשחקים והלימוד. אחרי הבחירה הוא מתחלף אצלו תוך כמה שניות.</div>
     <div class="bggrid">${BACKGROUNDS.map(([k, l]) => `<button class="bgopt ${k === cur ? 'on' : ''}" data-bg="${k}">
-      ${k === 'drawn' ? '<div class="bgimg drawn"></div>' : `<div class="bgimg" style="background-image:url('${bgUrl(k)}')"></div>`}
+      ${k === 'drawn' ? '<div class="bgimg drawn"></div>' : k === 'family' ? '<div class="bgimg famimg" id="fambg">👨‍👩‍👧‍👦</div>' : `<div class="bgimg" style="background-image:url('${bgUrl(k)}')"></div>`}
       <span>${k === cur ? '✓ ' : ''}${l}</span></button>`).join('')}</div>
+    ${cur === 'family' ? `<div class="card" style="margin-top:12px"><b>👨‍👩‍👧‍👦 המשפחה שלנו</b>
+      <div class="small muted" style="margin:4px 0 10px;line-height:1.6">ברקע מופיעה כל פעם תמונה אחת מתמונות המשפחה שהעליתם (בלשונית 📸 תמונות וקול), ומתחלפת לתמונה הבאה. כל כמה זמן להחליף?</div>
+      ${seg('famevery', [['2', '2 דק׳'], ['5', '5 דק׳'], ['15', '15 דק׳'], ['60', 'שעה']], (c.settings.theme || {}).familyEvery || 5)}</div>` : ''}
     <div class="card" style="margin-top:12px"><div class="row"><div class="mthumb" id="custbg" style="width:54px;height:96px;border-radius:12px">🖼️</div>
       <div class="grow"><b>רקע מתמונה שלכם</b><div class="small muted" style="margin-top:3px;line-height:1.5">${cur === 'custom' ? '✓ פעיל עכשיו' : 'למשל תמונה של המשפחה או של האופנוע'}</div></div>
       <button class="btn small" id="pickbg">📷 בחירה</button></div></div>
@@ -1286,10 +1338,16 @@ TAB.look = (c, el) => {
       <div class="small muted" style="margin-top:8px">בסוף משחק או סבב מילים ${esc(c.name)} ${c.settings.gender === 'f' ? 'תשמע' : 'ישמע'} את הצליל שבחרתם.</div></div>`;
   $$('[data-bg]', el).forEach((b) => b.onclick = () => { setS(c, 'theme.bg', b.dataset.bg); TAB.look(c, el); toast('הרקע עודכן'); });
   onSeg(el, 'rsnd', (v) => { setS(c, 'rewardSound', v); toast(v === 'moto' ? '🏍️ ברררום!' : 'נשמר'); });
+  if ($('#famevery', el)) onSeg(el, 'famevery', (v) => { setS(c, 'theme.familyEvery', +v); toast('נשמר'); });
   loadMedia().then(async () => {
     const u = await mediaUrl('bg/custom').catch(() => null);
     const t = $('#custbg', el);
     if (u && t) { t.style.backgroundImage = `url('${u}')`; t.textContent = ''; }
+    // תמונה לדוגמה לרקע המשפחה: התמונה הראשונה שהועלתה
+    const fk = Object.keys(S.media || {}).find((k) => /^img\/(ima|aba|saba|savta|ach|achot|baby)(_\d)?$/.test(k));
+    const fu = fk && (await mediaUrl(fk).catch(() => null));
+    const ft = $('#fambg', el);
+    if (fu && ft) { ft.style.backgroundImage = `url('${fu}')`; ft.textContent = ''; }
   }).catch(() => {});
   $('#pickbg', el).onclick = async () => {
     const f = await pickImage();
@@ -1302,7 +1360,40 @@ TAB.look = (c, el) => {
   };
 };
 
+// ----- מסך הבית: מה מופיע ובאיזה סדר -----
+TAB.home = (c, el) => {
+  const order = homeOrder(c);
+  const byId = Object.fromEntries(HOME_APPS.map((a) => [a.id, a]));
+  el.innerHTML = `
+    <div class="small muted" style="margin:2px 4px 12px;line-height:1.6">מה ${esc(c.name)} רואה במסך הבית ובאיזה סדר. החצים מזיזים למעלה ולמטה, והמתג מסתיר או מחזיר. השינוי מגיע לטאבלט תוך כמה שניות.</div>
+    <div class="card tight">${order.map((id, i) => { const a = byId[id]; const on = homeOn(c, id);
+      return `<div class="li" style="${on ? '' : 'opacity:.55'}"><div style="font-size:26px;width:40px;text-align:center">${esc(a.e)}</div>
+        <div class="grow"><div class="t">${esc(a.n)}</div><div class="s">${on ? 'מופיע' : 'מוסתר'}</div></div>
+        <button class="chip-btn" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="למעלה">▲</button>
+        <button class="chip-btn" data-down="${i}" ${i === order.length - 1 ? 'disabled' : ''} aria-label="למטה">▼</button>
+        <label class="sw"><input type="checkbox" data-on="${esc(id)}" ${on ? 'checked' : ''}><span></span></label></div>`; }).join('')}</div>
+    <button class="btn secondary" id="horeset" style="margin-top:10px">↺ סדר רגיל</button>
+    <div class="small muted" style="margin:10px 4px;line-height:1.6">"סרטונים", "מדברים" ו"משחקים" נשארים תמיד בשורה התחתונה. אפשר לכבות אותם בלשוניות שלהם.</div>`;
+  const move = (i, d) => { const o = order.slice(); [o[i], o[i + d]] = [o[i + d], o[i]]; setS(c, 'homeOrder', o); TAB.home(c, el); };
+  $$('[data-up]', el).forEach((b) => b.onclick = () => move(+b.dataset.up, -1));
+  $$('[data-down]', el).forEach((b) => b.onclick = () => move(+b.dataset.down, 1));
+  $$('[data-on]', el).forEach((b) => b.onchange = (e) => { setHomeOn(c, b.dataset.on, e.target.checked); TAB.home(c, el); });
+  $('#horeset', el).onclick = () => { setS(c, 'homeOrder', []); TAB.home(c, el); toast('חזר לסדר הרגיל'); };
+};
+
 // ----- תמונות וקול של המשפחה -----
+/** המקומות לתמונות של תפקיד: img/saba, img/saba_2 ... img/saba_9 */
+const famSlots = (role) => ['img/' + role].concat(Array.from({ length: FAMILY_MAX - 1 }, (_, n) => `img/${role}_${n + 2}`));
+const famName = (c, key) => ((c.settings || {}).familyNames || {})[key.slice(4)] || '';
+/** השם של תמונה ("סבא משה") שייך לכל המשפחה: נשמר אצל כל הילדים */
+function setFamName(key, name) {
+  (S.st?.children || []).forEach((k) => {
+    const names = Object.assign({}, (k.settings || {}).familyNames);
+    if (name) names[key.slice(4)] = name; else delete names[key.slice(4)];
+    setS(k, 'familyNames', names);
+  });
+  toast('נשמר');
+}
 TAB.family = (c, el) => {
   if (!S.media) {
     el.innerHTML = '<div class="spinner"></div>';
@@ -1320,10 +1411,18 @@ TAB.family = (c, el) => {
   el.innerHTML = `
     <div class="section-title">📷 התמונות של המשפחה שלכם</div>
     <div class="small muted" style="margin:-4px 4px 10px;line-height:1.6">במשחקים ובמילים ${esc(c.name)} ${g ? 'תראה' : 'יראה'} את התמונות האמיתיות שלכם במקום תמונות כלליות.</div>
+    <div class="small muted" style="margin:-4px 4px 10px;line-height:1.6">יש שני סבים, כמה אחים? מוסיפים לכל אחד תמונה עם ➕. כל פעם תופיע תמונה אחת, ובפעם הבאה תמונה אחרת, לא כולן ביחד.</div>
     <div class="card tight">${fam.map((i) => {
-      const k = 'img/' + i.img; const has = S.media[k];
-      return `<div class="li">${thumb(k, i.img, i.emoji)}<div class="grow"><div class="t">${esc(i.he)}</div><div class="s">${has ? 'התמונה שלכם ✓' : 'תמונה כללית'}</div></div>
-        <button class="chip-btn on" data-pick="${esc(k)}">📷 ${has ? 'החלפה' : 'בחירה'}</button>${has ? `<button class="chip-btn" data-del="${esc(k)}">🗑️</button>` : ''}</div>`;
+      const slots = famSlots(i.img);
+      const used = slots.filter((k) => S.media[k]);
+      const free = slots.find((k) => !S.media[k]);
+      const rows = used.length ? used.map((k) => `<div class="li">${thumb(k, i.img, i.emoji)}<div class="grow"><div class="t">${esc(i.he)}</div>
+          <input class="input" data-name="${esc(k)}" value="${esc(famName(c, k))}" placeholder="שם (לא חובה), למשל: ${esc(i.he)} משה" maxlength="24" style="padding:8px 12px;font-size:15px;margin-top:4px"></div>
+          <button class="chip-btn on" data-pick="${esc(k)}">📷</button><button class="chip-btn" data-del="${esc(k)}">🗑️</button></div>`).join('')
+        : `<div class="li">${thumb('img/' + i.img, i.img, i.emoji)}<div class="grow"><div class="t">${esc(i.he)}</div><div class="s">תמונה כללית</div></div>
+          <button class="chip-btn on" data-pick="${esc('img/' + i.img)}">📷 בחירה</button></div>`;
+      const more = used.length && free ? `<div class="li click" data-pick="${esc(free)}"><div class="grow t" style="text-align:center;color:var(--purple-d)">➕ עוד ${esc(i.he)}</div></div>` : '';
+      return rows + more;
     }).join('')}</div>
 
     <div class="section-title">🎙️ מילים בקול שלכם</div>
@@ -1347,6 +1446,7 @@ TAB.family = (c, el) => {
     if (u) { t.style.backgroundImage = `url('${u}')`; t.textContent = ''; }
   });
   if ($('#morew', el)) $('#morew', el).onclick = () => { S.allWords = true; TAB.family(c, el); };
+  $$('[data-name]', el).forEach((inp) => inp.onchange = () => setFamName(inp.dataset.name, inp.value.trim()));
   $$('[data-pick]', el).forEach((b) => b.onclick = async () => {
     const f = await pickImage();
     if (!f) return;
@@ -1509,7 +1609,7 @@ function speechInsights(speech) {
 function eventRow(e) {
   const d = e.data || {};
   const t = hhmm(e.at);
-  const g = [...GAMES, ...WORD_GAMES, ...KID_APPS].find((x) => x.id === d.game);
+  const g = [...GAMES, ...WORD_GAMES, ...KID_APPS, ...WEB_GAMES].find((x) => x.id === d.game);
   switch (e.type) {
     case 'watch':
       return `<div class="li">${d.thumb ? `<img class="vthumb" src="${esc(d.thumb)}" alt="">` : '<div style="font-size:28px">▶️</div>'}<div class="grow"><div class="t" style="font-size:14px;line-height:1.35">${esc(d.title || 'סרטון')}</div><div class="s">${esc(d.channel || '')} · ${fmtSec(d.seconds)} · ${t}</div></div></div>`;
@@ -1848,6 +1948,9 @@ TAB.play = (c, el) => {
   el.innerHTML = `
     <div class="card tight">${sw('gon', s.gamesOn !== false, '🎮 משחקים', 'הלחצן "משחקים" במסך של הילד')}</div>
     <div class="card tight">${GAMES.map((g) => sw('g_' + g.id, enabled.includes(g.id), `${g.e} ${g.n}`, g.d)).join('')}</div>
+    <div class="section-title">🕹️ משחקים לילדים גדולים יותר</div>
+    <div class="small muted" style="margin:-4px 4px 10px;line-height:1.6">נפתחים מעצמם מהגיל שכתוב ליד כל משחק${c.birth_year ? ` (${esc(c.name)} ${c.settings.gender === 'f' ? 'בת' : 'בן'} ${childAge(c)})` : ''}. אפשר להדליק לפני הגיל או לכבות.</div>
+    <div class="card tight">${WEB_GAMES.map((g) => sw('wg_' + g.id, webOn(c, g), `${g.e} ${g.n} <span class="badge${childAge(c) >= g.age ? ' ok' : ''}">מגיל ${g.age}</span>`, g.d)).join('')}</div>
     <div class="section-title">📱 אפליקציות במסך הבית</div>
     <div class="card tight">${KID_APPS.map((a) => sw('ap_' + a.id, !(s.appsOff || []).includes(a.id), `${a.e} ${a.n}`, a.d)).join('')}</div>
     <div class="section-title">🗣️ מילים ודיבור</div>
@@ -1873,6 +1976,7 @@ TAB.play = (c, el) => {
     };
   });
   $('#won', el).onchange = (e) => setS(c, 'words', e.target.checked);
+  WEB_GAMES.forEach((g) => { $('#wg_' + g.id, el).onchange = (e) => setS(c, 'webGames.' + g.id, e.target.checked); });
   [...GAMES, ...WORD_GAMES].forEach((g) => {
     $('#g_' + g.id, el).onchange = (e) => {
       const list = (Array.isArray(s.games) ? s.games : ALL_GAME_IDS.slice()).filter((x) => x !== g.id);
