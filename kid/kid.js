@@ -198,7 +198,10 @@ function sticker(p, type) {
     <h2>${esc(from)} ${type === 'message' ? 'שלחו לך הודעה' : 'שלחו לך'}</h2>${p.text ? `<p style="font-size:22px">${esc(p.text)}</p>` : ''}
     <button class="btn" data-r>💞 לשלוח לב בחזרה</button><button class="btn sec" data-x>סגירה</button></div>`;
   $('#layer').appendChild(o);
-  Voice.play('p/heart');
+  // הודעה קולית מההורה: מנגנים אותה (אחרת צליל הלב הרגיל)
+  const v = p.voice;
+  if (v && v.b64 && /^audio\/[a-z0-9.+-]+$/.test(v.mime || '')) { try { new Audio('data:' + v.mime + ';base64,' + v.b64).play(); } catch (e) {} }
+  else Voice.play('p/heart');
   $('[data-r]', o).onclick = () => { logEvent('heart', { reply: true }); sync(); hearts(innerWidth / 2, innerHeight / 2); o.remove(); };
   $('[data-x]', o).onclick = () => o.remove();
   setTimeout(() => o.remove(), 30000);

@@ -54,7 +54,14 @@ const ALL_GAME_IDS = [...GAMES, ...WORD_GAMES].map((g) => g.id);
 const KID_APPS = [
   { id: 'calc', e: '🧮', n: 'מחשבון', d: 'ספרות, ועוד, פחות ושווה. כל לחיצה נאמרת בקול' },
   { id: 'photos', e: '📸', n: 'המשפחה שלי', d: 'אלבום תמונות המשפחה, כל תמונה אומרת את השם' },
+  { id: 'camera', e: '📷', n: 'מצלמה', d: 'מצלמה וסלפי בתוך העולם של הילד. התמונות נשארות רק באפליקציה' },
+  { id: 'panel', e: '🎛️', n: 'בהירות, קול ואינטרנט', d: 'כפתור קטן למעלה במסך הבית: הילד משנה בהירות ועוצמה ומדליק Wi-Fi' },
+  { id: 'music', e: '🎵', n: 'שירים וסיפורים', d: 'קופסת נגינה עם מנגינות ילדים, ומה שאתם מקליטים בלשונית "שירים וסיפורים"' },
+  { id: 'msg', e: '🎤', n: 'הודעה לאבא ואמא', d: 'הילד מקליט הודעה קולית ואתם שומעים ועונים בלשונית "פעילות"' },
+  { id: 'timer', e: '⏲️', n: 'טיימר', d: 'טיימר עם תמונה ("עוד 5 דקות מצחצחים"). אפשר גם לשלוח מכאן' },
 ];
+/** אפליקציות שנדלקות ונכבות ברשימת appsOff */
+const APP_OFF_IDS = KID_APPS.map((a) => a.id);
 /** משחקים גדולים לילדים גדולים יותר (ארוזים באפליקציה, עובדים בלי אינטרנט). age = מאיזה גיל מופעלים מעצמם */
 const WEB_GAMES = [
   { id: 'play', e: '🧸', n: 'משחקי דמיון', d: 'מקלחת לבובה, ארוחה, גלידריה, רופא, פיצרייה ולילה טוב. משחק בסגנון קלינאית תקשורת: מילים, בקשות ותורות', age: 2 },
@@ -67,7 +74,60 @@ const HOME_APPS = [
   { id: 'memory', e: '🃏', n: 'זיכרון' }, { id: 'shadow', e: '🐘', n: 'מה מסתתר?' },
   ...WEB_GAMES.map((g) => ({ id: g.id, e: g.e, n: g.n })),
   { id: 'letters', e: 'אבג', n: 'אותיות' }, { id: 'calc', e: '🧮', n: 'מחשבון' }, { id: 'photos', e: '📸', n: 'המשפחה' },
+  { id: 'camera', e: '📷', n: 'מצלמה' }, { id: 'music', e: '🎵', n: 'שירים וסיפורים' },
+  { id: 'msg', e: '🎤', n: 'הודעה לאבא ואמא' }, { id: 'timer', e: '⏲️', n: 'טיימר' },
 ];
+/** טיימר עם תמונה: אותן תמונות כמו בטאבלט */
+const TIMER_WHAT = [['🦷', 'מצחצחים שיניים'], ['🛁', 'מתקלחים'], ['🧸', 'אוספים צעצועים'], ['🍽️', 'אוכלים'], ['😴', 'הולכים לישון'], ['📺', 'מכבים את הטאבלט'], ['👟', 'מתלבשים ויוצאים'], ['🎮', 'עוד קצת משחק']];
+function timerHtml() {
+  return `<label class="f" style="margin-top:0">מה עושים?</label>
+    <div class="chips">${TIMER_WHAT.map(([e, t], i) => `<button class="chip-btn ${i === 0 ? 'on' : ''}" data-tw="${i}">${e} ${esc(t)}</button>`).join('')}</div>
+    <label class="f">בעוד כמה דקות?</label>
+    <div class="chips">${[1, 2, 5, 10, 15, 30].map((m) => `<button class="chip-btn ${m === 5 ? 'on' : ''}" data-tm="${m}">${m === 1 ? 'דקה' : m + ' דק׳'}</button>`).join('')}</div>`;
+}
+/** מחבר את הבחירות; מחזיר פונקציה שנותנת את מה שנבחר */
+function wireTimer(el) {
+  let w = 0, m = 5;
+  $$('[data-tw]', el).forEach((b) => b.onclick = () => { w = +b.dataset.tw; $$('[data-tw]', el).forEach((x) => x.classList.toggle('on', x === b)); });
+  $$('[data-tm]', el).forEach((b) => b.onclick = () => { m = +b.dataset.tm; $$('[data-tm]', el).forEach((x) => x.classList.toggle('on', x === b)); });
+  return () => ({ min: m, emoji: TIMER_WHAT[w][0], label: TIMER_WHAT[w][1] });
+}
+async function sendTimer(d, t) {
+  await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'message',
+    p_payload: { emoji: t.emoji, text: `⏰ עוד ${t.min === 1 ? 'דקה' : t.min + ' דקות'} ${t.label}`, timer: t } });
+  toast(`⏲️ נשלח טיימר: ${t.min === 1 ? 'דקה' : t.min + ' דקות'}`);
+}
+/** הודעה קולית מההורה לטאבלט של הילד */
+async function sendVoice(d, blob) {
+  if (blob.size > 700000) throw new Error('ההקלטה ארוכה מדי. עד דקה בערך');
+  await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'message',
+    p_payload: { emoji: '🎤', text: '', voice: { b64: await blobToB64(blob), mime: blob.type || 'audio/webm' } } });
+  toast('🎤 ההודעה נשלחה');
+}
+function voiceSheet(c) {
+  const d = bestDevice(c);
+  if (!d) return toast('אין טאבלט משויך');
+  sheet(`<h3>🎤 הודעה ל${esc(c.name)}</h3>
+    <p class="muted small" style="margin-top:-6px">לוחצים, מדברים, ולוחצים שוב. ${esc(c.name)} ישמע מיד בטאבלט.</p>
+    <button class="btn" id="vrec">🔴 להתחיל להקליט</button>`, (el, close) => {
+    let on = false, t0 = 0, tick = 0;
+    $('#vrec', el).onclick = async () => {
+      const b = $('#vrec', el);
+      if (!on) {
+        try { await recordStart(); } catch (e) { return toast(errText(e)); }
+        on = true; t0 = Date.now();
+        tick = setInterval(() => { const sec = Math.round((Date.now() - t0) / 1000); b.textContent = `⏹️ לעצור ולשלוח (${sec})`; if (sec >= 60) b.click(); }, 500);
+        b.textContent = '⏹️ לעצור ולשלוח';
+        return;
+      }
+      clearInterval(tick); on = false;
+      const blob = await recordStop();
+      close();
+      if (!blob || blob.size < 1500) return toast('קצר מדי');
+      try { await sendVoice(d, blob); } catch (e) { toast(errText(e)); }
+    };
+  });
+}
 /** תפקידי המשפחה, ואפשר כמה תמונות לכל תפקיד (שני סבים, שלושה אחים...) */
 const FAMILY_MAX = 9;
 const STICKERS = ['❤️', '😘', '⭐', '🌈', '🦄', '🎉', '👍', '🤗', '🍦', '🐶'];
@@ -218,7 +278,7 @@ function homeOn(c, id) {
   const s = c.settings || {};
   const wg = WEB_GAMES.find((g) => g.id === id);
   if (wg) return s.gamesOn !== false && webOn(c, wg);
-  if (id === 'calc' || id === 'photos') return !(s.appsOff || []).includes(id);
+  if (APP_OFF_IDS.includes(id)) return !(s.appsOff || []).includes(id);
   const enabled = Array.isArray(s.games) ? s.games : ALL_GAME_IDS.slice();
   if (id === 'letters') return s.words !== false && enabled.includes(id);
   return s.gamesOn !== false && enabled.includes(id);
@@ -227,7 +287,7 @@ function setHomeOn(c, id, on) {
   const s = c.settings;
   const wg = WEB_GAMES.find((g) => g.id === id);
   if (wg) { setS(c, 'webGames.' + id, on); return; }
-  if (id === 'calc' || id === 'photos') {
+  if (APP_OFF_IDS.includes(id)) {
     const off = (s.appsOff || []).filter((x) => x !== id);
     if (!on) off.push(id);
     setS(c, 'appsOff', off);
@@ -1013,7 +1073,7 @@ function liveView(d, c) {
     <div class="live-screen"><img id="lvimg" alt=""><div class="live-msg" id="lvmsg"><div class="spinner"></div>מתחבר ל${esc(d.name)}...</div></div>
     <div class="live-doing" id="lvdoing"></div>
     <div class="live-act"><button data-l="heart">💌 שלח לב</button><button data-l="ring">🔔 צלצול</button><button data-l="lock">🔒 נעילה</button></div>
-    <div class="live-act"><button data-l="home">🏠 החזרה למסך הבית</button><button data-l="block">🚫 לחסום את זה</button></div>`;
+    <div class="live-act"><button data-l="home">🏠 החזרה למסך הבית</button><button data-l="block">🚫 לחסום את זה</button><button data-l="timer">⏲️ טיימר</button></div>`;
   document.body.appendChild(layer);
   let lastFrame = 0, frames = 0, lastDoing = null;
   const img = $('#lvimg', layer), msg = $('#lvmsg', layer);
@@ -1047,6 +1107,17 @@ function liveView(d, c) {
     if (a === 'heart') { try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'sticker', p_payload: { emoji: '💌' } }); toast('נשלח 💌'); } catch (e) { toast(errText(e)); } }
     if (a === 'home') { if (sendHome()) toast('🏠 נשלח למסך הבית'); return; }
     if (a === 'block') blockPop();
+    if (a === 'timer') {
+      const pop = document.createElement('div');
+      pop.className = 'live-pop';
+      pop.innerHTML = `<b>⏲️ טיימר לטאבלט</b>${timerHtml()}<button class="danger" data-t="go">לשלוח</button><button data-t="x">ביטול</button>`;
+      layer.appendChild(pop);
+      const get = wireTimer(pop);
+      $$('[data-t]', pop).forEach((b) => b.onclick = async () => {
+        pop.parentNode && pop.parentNode.removeChild(pop);
+        if (b.dataset.t === 'go') { try { await sendTimer(d, get()); } catch (e) { toast(errText(e)); } }
+      });
+    }
   });
   // ---- להוציא את הילד ממה שנתקע בו, ולחסום תוכן שלא רוצים שיראה ----
   const connected = () => lastFrame && Date.now() - lastFrame < 10000;
@@ -1366,7 +1437,7 @@ function curriculumData() {
 const stockImg = (name) => (WEB() ? 'img/' : '../img/') + name + '.jpg';
 
 // ---------- ילד ----------
-const TABS = [['activity', '📊 פעילות'], ['videos', '📺 סרטונים'], ['play', '🎮 משחקים ולימוד'], ['home', '🏠 מסך הבית'], ['family', '📸 תמונות וקול'], ['look', '🖼️ רקע'], ['time', '⏰ זמן'], ['profile', '🙂 פרופיל']];
+const TABS = [['activity', '📊 פעילות'], ['videos', '📺 סרטונים'], ['play', '🎮 משחקים ולימוד'], ['home', '🏠 מסך הבית'], ['family', '📸 תמונות וקול'], ['music', '🎵 שירים וסיפורים'], ['look', '🖼️ רקע'], ['time', '⏰ זמן'], ['profile', '🙂 פרופיל']];
 VIEWS.child = ({ id }) => {
   const c = child(id);
   if (!c) { back(); return; }
@@ -1540,6 +1611,68 @@ TAB.family = (c, el) => {
 };
 
 // ----- פעילות -----
+/** שירים וסיפורים בקול שלכם: נשמרים כ-voice/story_N, והשם באחסון של הילד (settings.stories) */
+TAB.music = async (c, el) => {
+  el.innerHTML = '<div class="spinner"></div>';
+  try { await loadMedia(); } catch (e) { el.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; return; }
+  const meta = (c.settings.stories || []);
+  const keys = Object.keys(S.media || {}).filter((k) => /^voice\/story_\d+$/.test(k)).sort();
+  const name = (k) => (meta.find((m) => m.k === k.replace('voice/', '')) || {});
+  el.innerHTML = `
+    <div class="small muted" style="margin:0 4px 10px;line-height:1.6">ב"שירים וסיפורים" בטאבלט יש קופסת נגינה עם 6 מנגינות ילדים. כאן מוסיפים סיפורים ושירים בקול שלכם (עד 3 דקות כל אחד).</div>
+    <div class="card">
+      <label class="f" style="margin-top:0">שם</label>
+      <input class="input" id="stt" placeholder="למשל: סיפור לפני השינה של אבא" maxlength="40">
+      <div class="chips" style="margin-top:8px">${['📖', '🎶', '🌙', '🐻', '🚗', '🦁', '👑', '🎂'].map((e, i) => `<button class="chip-btn ${i === 0 ? 'on' : ''}" data-se="${e}">${e}</button>`).join('')}</div>
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="srec" style="flex:1">🔴 להקליט</button><button class="btn secondary" id="sup" style="flex:1">📁 קובץ מהטלפון</button></div>
+    </div>
+    <div class="section-title">🎙️ ההקלטות שלכם</div>
+    <div class="card tight">${keys.length ? keys.map((k) => `<div class="li"><div style="font-size:26px">${esc(name(k).e || '🎙️')}</div><div class="grow"><div class="t">${esc(name(k).t || 'הקלטה')}</div></div>
+      <button class="chip-btn" data-sp="${k}">▶️</button><button class="chip-btn" data-sd="${k}">🗑️</button></div>`).join('') : '<div class="empty small">עוד אין הקלטות</div>'}</div>`;
+  let emoji = '📖';
+  $$('[data-se]', el).forEach((b) => b.onclick = () => { emoji = b.dataset.se; $$('[data-se]', el).forEach((x) => x.classList.toggle('on', x === b)); });
+  const nextKey = () => { let n = 1; while (S.media['voice/story_' + n]) n++; return 'voice/story_' + n; };
+  const save = async (blob) => {
+    if (blob.size > 890000) return toast('ארוך מדי. עד 3 דקות בערך');
+    const k = nextKey();
+    try {
+      await uploadMedia(k, blob, (blob.type || 'audio/webm').split(';')[0]);
+      const list = (c.settings.stories || []).filter((m) => m.k !== k.replace('voice/', ''));
+      list.push({ k: k.replace('voice/', ''), t: $('#stt', el).value.trim() || 'הקלטה של אבא ואמא', e: emoji });
+      setS(c, 'stories', list);
+      TAB.music(c, el);
+    } catch (e) { toast(errText(e)); }
+  };
+  let on = false, t0 = 0, tick = 0;
+  $('#srec', el).onclick = async () => {
+    const b = $('#srec', el);
+    if (!on) {
+      try { await recordStart(); } catch (e) { return toast(errText(e)); }
+      on = true; t0 = Date.now();
+      tick = setInterval(() => { const sec = Math.round((Date.now() - t0) / 1000); b.textContent = `⏹️ לעצור (${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')})`; if (sec >= 180) b.click(); }, 500);
+      return;
+    }
+    clearInterval(tick); on = false;
+    const blob = await recordStop();
+    if (blob && blob.size > 1500) save(blob); else { toast('קצר מדי'); TAB.music(c, el); }
+  };
+  $('#sup', el).onclick = () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'audio/*'; inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) save(f); };
+    inp.click();
+  };
+  $$('[data-sp]', el).forEach((b) => b.onclick = async () => { const u = await mediaUrl(b.dataset.sp); if (u) playUrl(u); });
+  $$('[data-sd]', el).forEach((b) => b.onclick = async () => {
+    if (!(await confirmBox('למחוק את ההקלטה?', 'היא תימחק גם מהטאבלט.', 'מחיקה', true))) return;
+    try {
+      await deleteMedia(b.dataset.sd);
+      setS(c, 'stories', (c.settings.stories || []).filter((m) => m.k !== b.dataset.sd.replace('voice/', '')));
+      TAB.music(c, el);
+    } catch (e) { toast(errText(e)); }
+  });
+};
 TAB.activity = (c, el) => {
   const a = S.act[c.id];
   if (!a) {
@@ -1561,7 +1694,15 @@ TAB.activity = (c, el) => {
   const todays = evs.filter((e) => dayKey(e.at) === todayKey);
   const speech = evs.filter((e) => e.type === 'speech');
   const speechToday = todays.filter((e) => e.type === 'speech');
+  const voices = evs.filter((e) => e.type === 'voice' && e.data?.b64).slice(0, 5);
+  const mime = (m) => (/^audio\/[a-z0-9.+-]+$/.test(m || '') ? m : 'audio/mp4');
   el.innerHTML = `
+    <div class="card"><div class="row" style="gap:8px"><b class="grow">💬 ${esc(c.name)}</b>
+      <button class="chip-btn on" id="vsend">🎤 הודעה</button><button class="chip-btn on" id="tsend">⏲️ טיימר</button></div>
+      ${voices.length ? voices.map((e) => `<div class="li"><div style="font-size:24px">🎤</div><div class="grow"><div class="s">${esc(ago(e.at))}</div>
+        <audio controls preload="none" style="width:100%;margin-top:4px" src="data:${mime(e.data.mime)};base64,${esc(e.data.b64)}"></audio></div></div>`).join('')
+        : `<div class="small muted" style="margin-top:8px">כשהוא ישלח הודעה קולית מהטאבלט, היא תופיע כאן.</div>`}</div>`
+    + `
     <div class="card"><div class="row"><b class="grow">זמן מסך השבוע</b><span class="small muted">דקות ביום</span></div>
       <div class="chart">${days.map((x) => { const v = byDay[x.key] || 0; return `<div class="c ${x.key === todayKey ? 'today' : ''}"><span class="v">${v || ''}</span><div class="b" style="height:${Math.max(3, (v / max) * 100)}%"></div><span class="l">${x.key === todayKey ? 'היום' : DAYS[x.d.getDay()]}</span></div>`; }).join('')}</div></div>
     <div class="stats">
@@ -1576,6 +1717,15 @@ TAB.activity = (c, el) => {
     ${timeline(evs)}
     <button class="btn secondary" id="more" style="margin-top:8px">🔄 רענון</button>`;
   $('#more', el).onclick = () => { delete S.act[c.id]; render(); };
+  $('#vsend', el).onclick = () => voiceSheet(c);
+  $('#tsend', el).onclick = () => {
+    const d = bestDevice(c);
+    if (!d) return toast('אין טאבלט משויך');
+    sheet(`<h3>⏲️ טיימר ל${esc(c.name)}</h3>${timerHtml()}<button class="btn" id="tgo" style="margin-top:14px">לשלוח לטאבלט</button>`, (sh, close) => {
+      const get = wireTimer(sh);
+      $('#tgo', sh).onclick = async () => { close(); try { await sendTimer(d, get()); } catch (e) { toast(errText(e)); } };
+    });
+  };
 };
 // טיפים מקלינאות תקשורת להורים (מבוסס על המלצות קלינאיות ומחקרי רכישת שפה, כולל נורמות לעברית)
 function slpTips(c) {
@@ -1682,6 +1832,8 @@ function eventRow(e) {
       return `<div class="li"><div style="font-size:28px;width:44px;text-align:center">${esc(d.emoji || '🗣️')}</div><div class="grow"><div class="t">${esc(d.text || '')} ${d.ok ? '<span class="badge ok">✓ הצליח</span>' : '<span class="badge">ניסיון</span>'}</div><div class="s">${d.heard ? 'שמעתי: "' + esc(d.heard) + '" · ' : ''}${t}</div></div></div>`;
     case 'heart':
       return `<div class="li"><div style="font-size:28px;width:44px;text-align:center">💌</div><div class="grow"><div class="t">שלח לב</div><div class="s">${t}</div></div></div>`;
+    case 'voice':
+      return `<div class="li"><div style="font-size:28px;width:44px;text-align:center">🎤</div><div class="grow"><div class="t">הודעה קולית${d.sec ? ' · ' + d.sec + ' שנ׳' : ''}</div><div class="s">${t}</div></div></div>`;
     default:
       return '';
   }
@@ -2015,7 +2167,7 @@ TAB.play = (c, el) => {
     <div class="small muted" style="margin:-4px 4px 10px;line-height:1.6">נפתחים מעצמם מהגיל שכתוב ליד כל משחק${c.birth_year ? ` (${esc(c.name)} ${c.settings.gender === 'f' ? 'בת' : 'בן'} ${childAge(c)})` : ''}. אפשר להדליק לפני הגיל או לכבות.</div>
     <div class="card tight">${WEB_GAMES.map((g) => sw('wg_' + g.id, webOn(c, g), `${g.e} ${g.n} <span class="badge${childAge(c) >= g.age ? ' ok' : ''}">מגיל ${g.age}</span>`, g.d)).join('')}</div>
     <div class="section-title">📱 אפליקציות במסך הבית</div>
-    <div class="card tight">${KID_APPS.map((a) => sw('ap_' + a.id, !(s.appsOff || []).includes(a.id), `${a.e} ${a.n}`, a.d)).join('')}</div>
+    <div class="card tight">${KID_APPS.map((a) => sw('ap_' + a.id, !(s.appsOff || []).includes(a.id), `${a.e} ${a.n}`, a.d)).join('')}${sw('wfo', !!s.kidWifiOff, '📵 הילד יכול גם לכבות אינטרנט', 'בלי אינטרנט לא רואים את הטאבלט ולא מגדירים אותו מרחוק. כבוי = הילד רק מדליק')}</div>
     <div class="section-title">🗣️ מילים ודיבור</div>
     <div class="card tight">${sw('won', s.words !== false, '🗣️ מילים ודיבור', 'הלחצן "מדברים" במסך של הילד')}${WORD_GAMES.map((g) => sw('g_' + g.id, enabled.includes(g.id), `${g.e} ${g.n}`, g.d)).join('')}</div>
     <div class="card">
@@ -2038,6 +2190,7 @@ TAB.play = (c, el) => {
       setS(c, 'appsOff', off);
     };
   });
+  $('#wfo', el).onchange = (e) => setS(c, 'kidWifiOff', e.target.checked);
   $('#won', el).onchange = (e) => setS(c, 'words', e.target.checked);
   WEB_GAMES.forEach((g) => { $('#wg_' + g.id, el).onchange = (e) => setS(c, 'webGames.' + g.id, e.target.checked); });
   [...GAMES, ...WORD_GAMES].forEach((g) => {
