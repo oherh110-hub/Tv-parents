@@ -692,7 +692,7 @@ VIEWS.device = () => {
     <div class="section-title">🔓 פתיחה זמנית בלי אינטרנט</div>
     <div class="card"><div class="small muted" style="margin-bottom:10px">אם המכשיר נעול ואין אינטרנט, אפשר לפתוח אותו כאן לזמן קצוב.</div>
       <div class="row wrap"><button class="chip-btn" data-ov="30">30 דק׳</button><button class="chip-btn" data-ov="60">שעה</button><button class="chip-btn" data-ov="0">ביטול</button></div></div>
-    ${managedSection()}
+    ${managedSection()}${screenAccessSection()}
     ${updateSection()}
     ${boot.fromKid ? '<button class="btn" id="kid">↩ חזרה לילד</button><button class="btn secondary" id="exit">🚪 יציאה ממצב ילד</button>' : ''}
     <button class="btn danger" id="disc" style="margin-top:22px">ניתוק המכשיר מהמשפחה</button>
@@ -734,6 +734,7 @@ function nowInfo(nd) {
     case 'games': return { e: g ? g.e : '🎮', t: g ? 'משחק: ' + g.n : 'במשחקים' };
     case 'words': return { e: g ? g.e : '🗣️', t: (g ? g.n : 'לימוד דיבור') + (nd.item ? ' · ' + nd.item : '') };
     case 'home': return { e: '🏠', t: 'במסך הבית' };
+    case 'app': return { e: '📱', t: 'באפליקציה: ' + (nd.app || 'אחרת') };
     case 'rest': return { e: '😴', t: { LOCKED: 'נעול', BEDTIME: 'שעת שינה', LIMIT: 'נגמר הזמן להיום', BREAK: 'בהפסקה לעיניים' }[nd.reason] || 'במנוחה' };
     default: return null;
   }
@@ -1073,12 +1074,15 @@ function liveView(d, c) {
     <div class="live-screen"><img id="lvimg" alt=""><div class="live-msg" id="lvmsg"><div class="spinner"></div>מתחבר ל${esc(d.name)}...</div></div>
     <div class="live-doing" id="lvdoing"></div>
     <div class="live-act"><button data-l="heart">💌 שלח לב</button><button data-l="ring">🔔 צלצול</button><button data-l="lock">🔒 נעילה</button></div>
-    <div class="live-act"><button data-l="home">🏠 החזרה למסך הבית</button><button data-l="block">🚫 לחסום את זה</button><button data-l="timer">⏲️ טיימר</button></div>`;
+    <div class="live-act"><button data-l="home">🏠 החזרה למסך הבית</button><button data-l="block">🚫 לחסום את זה</button><button data-l="timer">⏲️ טיימר</button></div>
+    <div class="live-act"><button data-l="rewind">⏪ 2 דקות אחורה</button><button data-l="mark">✏️ לסמן ולשלוח</button></div>`;
   document.body.appendChild(layer);
   let lastFrame = 0, frames = 0, lastDoing = null;
   const img = $('#lvimg', layer), msg = $('#lvmsg', layer);
   const showMsg = (t) => { msg.innerHTML = t; msg.style.display = 'flex'; };
+  let rw = null;   // שתי דקות אחורה: התמונות שמגיעות מהטאבלט
   const ch = realtimeChannel(topic, (ev, p) => {
+    if (ev === 'rewind') { if (rw) rw.onFrame(p); return; }
     if (ev !== 'frame') return;
     lastFrame = Date.now();
     lastDoing = p.doing || null;
@@ -1107,6 +1111,17 @@ function liveView(d, c) {
     if (a === 'heart') { try { await rpc('send_command', { p_token: token(), p_device_id: d.id, p_type: 'sticker', p_payload: { emoji: '💌' } }); toast('נשלח 💌'); } catch (e) { toast(errText(e)); } }
     if (a === 'home') { if (sendHome()) toast('🏠 נשלח למסך הבית'); return; }
     if (a === 'block') blockPop();
+    if (a === 'rewind') {
+      if (!connected()) return toast('הטאבלט עוד לא מחובר לצפייה. נסו שוב בעוד רגע');
+      rw = rewindPanel(layer, name, () => { rw = null; });
+      ch.send('cmd', { act: 'rewind' });
+      return;
+    }
+    if (a === 'mark') {
+      if (!img.src || !frames) return toast('עוד אין תמונה מהטאבלט');
+      markPanel(layer, img.src, name);
+      return;
+    }
     if (a === 'timer') {
       const pop = document.createElement('div');
       pop.className = 'live-pop';
@@ -1174,6 +1189,96 @@ function liveView(d, c) {
   return close;
 }
 
+// ---------------- שתי דקות אחורה, סימון באצבע ושליחה ----------------
+const fmtAgo = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 2 ? 'עכשיו' : `לפני ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+/** חלון בתוך הצפייה: התמונות מהדקות האחרונות, עם גלילה בזמן, ניגון וסימון */
+function rewindPanel(layer, name, onClose) {
+  const pop = document.createElement('div');
+  pop.className = 'live-pop live-rw';
+  pop.innerHTML = `<b>⏪ מה היה אצל ${esc(name)} בדקות האחרונות</b>
+    <div class="rw-box"><img id="rwimg" alt=""><div class="small" id="rwmsg"><div class="spinner"></div>מקבל תמונות מהטאבלט...</div></div>
+    <input type="range" id="rwr" min="0" max="0" value="0" style="width:100%">
+    <div class="row" style="gap:8px;justify-content:center"><span class="small" id="rwt"></span></div>
+    <div class="row" style="gap:8px"><button id="rwplay" style="flex:1">▶️ ניגון</button><button id="rwmark" style="flex:1">✏️ לסמן ולשלוח</button></div>
+    <button id="rwx">סגירה</button>`;
+  layer.appendChild(pop);
+  const list = [];
+  const im = $('#rwimg', pop), rr = $('#rwr', pop), tt = $('#rwt', pop), msg = $('#rwmsg', pop);
+  let timer = 0;
+  const show = (i) => { const f = list[i]; if (!f) return; im.src = 'data:image/jpeg;base64,' + f.i; tt.textContent = fmtAgo(Date.now() - f.t); };
+  rr.oninput = () => { clearInterval(timer); timer = 0; $('#rwplay', pop).textContent = '▶️ ניגון'; show(+rr.value); };
+  $('#rwplay', pop).onclick = () => {
+    if (timer) { clearInterval(timer); timer = 0; $('#rwplay', pop).textContent = '▶️ ניגון'; return; }
+    if (+rr.value >= list.length - 1) rr.value = 0;
+    $('#rwplay', pop).textContent = '⏸️ עצירה';
+    timer = setInterval(() => { const n = +rr.value + 1; if (n >= list.length) { clearInterval(timer); timer = 0; $('#rwplay', pop).textContent = '▶️ ניגון'; return; } rr.value = n; show(n); }, 250);
+  };
+  $('#rwmark', pop).onclick = () => { if (im.src) markPanel(layer, im.src, name, tt.textContent); };
+  const close = () => { clearInterval(timer); pop.parentNode && pop.parentNode.removeChild(pop); onClose(); };
+  $('#rwx', pop).onclick = close;
+  const empty = setTimeout(() => { if (!list.length) msg.innerHTML = 'הטאבלט לא שלח תמונות. אולי האפליקציה אצלו ישנה (צריך גרסה 1.130 ומעלה), או שהמסך היה כבוי.'; }, 8000);
+  return {
+    onFrame(p) {
+      if (p.rewind_end) { clearTimeout(empty); if (!list.length) msg.innerHTML = 'אין תמונות מהדקות האחרונות (המסך היה כבוי או מחוץ לאפליקציה).'; return; }
+      if (!p.i || typeof p.i !== 'string') return;
+      list.push({ i: p.i, t: +p.t || Date.now() });
+      list.sort((a, b) => a.t - b.t);
+      rr.max = String(list.length - 1);
+      msg.style.display = 'none';
+      if (list.length === 1 || (!timer && +rr.value === list.length - 2)) { rr.value = String(list.length - 1); show(list.length - 1); }
+    },
+  };
+}
+/** מסמנים באצבע על התמונה (להקיף משהו), ושולחים ל-Claude או לכל אפליקציה אחרת */
+function markPanel(layer, src, name, when) {
+  const pop = document.createElement('div');
+  pop.className = 'live-pop live-rw';
+  pop.innerHTML = `<b>✏️ מקיפים באצבע את מה ששואלים עליו</b>
+    <div class="rw-box"><canvas id="mkc" style="touch-action:none;max-width:100%;border-radius:12px"></canvas></div>
+    <input class="input" id="mkq" value="${esc(`מה קורה פה בטאבלט של ${name}?`)}" maxlength="200">
+    <div class="row" style="gap:8px"><button id="mkundo" style="flex:1">↩️ למחוק סימון</button><button class="danger" id="mksend" style="flex:1">📤 לשלוח ל-Claude</button></div>
+    <button id="mkx">ביטול</button>`;
+  layer.appendChild(pop);
+  const cv = $('#mkc', pop), ctx = cv.getContext('2d');
+  const base = new Image();
+  const strokes = [];
+  const draw = () => {
+    ctx.drawImage(base, 0, 0, cv.width, cv.height);
+    ctx.strokeStyle = '#FF1744'; ctx.lineWidth = Math.max(4, cv.width / 90); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    strokes.forEach((st) => { ctx.beginPath(); st.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); });
+  };
+  base.onload = () => { cv.width = base.naturalWidth * 2; cv.height = base.naturalHeight * 2; draw(); };
+  base.src = src;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (cv.width / r.width), (e.clientY - r.top) * (cv.height / r.height)]; };
+  let cur = null;
+  cv.onpointerdown = (e) => { cur = [pt(e)]; strokes.push(cur); cv.setPointerCapture(e.pointerId); draw(); };
+  cv.onpointermove = (e) => { if (cur) { cur.push(pt(e)); draw(); } };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  $('#mkundo', pop).onclick = () => { strokes.pop(); draw(); };
+  const close = () => pop.parentNode && pop.parentNode.removeChild(pop);
+  $('#mkx', pop).onclick = close;
+  $('#mksend', pop).onclick = () => {
+    const text = $('#mkq', pop).value.trim() + (when && when !== 'עכשיו' ? ` (${when})` : '');
+    cv.toBlob(async (blob) => {
+      if (!blob) return toast('לא הצלחתי להכין את התמונה');
+      try { await shareImage(blob, text); close(); } catch (e) { if (e && e.name !== 'AbortError') toast(errText(e)); }
+    }, 'image/jpeg', 0.9);
+  };
+}
+/** שיתוף תמונה: באפליקציה דרך חלון השיתוף של אנדרואיד, בדפדפן דרך השיתוף של הטלפון. בוחרים שם את Claude. */
+async function shareImage(blob, text) {
+  if (typeof A.shareImage === 'function' && !WEB()) {
+    if (!A.shareImage(await blobToB64(blob), text)) throw new Error('השיתוף לא נפתח');
+    return;
+  }
+  const file = new File([blob], 'tablet.jpg', { type: 'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+  // בלי שיתוף: פותחים את התמונה, ושומרים בלחיצה ארוכה
+  const w = window.open(URL.createObjectURL(blob), '_blank');
+  if (!w) throw new Error('הדפדפן לא מאפשר לשתף תמונה');
+  toast('לחיצה ארוכה על התמונה כדי לשמור ולשלוח');
+}
+
 // ---------------- טאבלט ילד מנוהל ----------------
 const APK_URL = 'https://oherh110-hub.github.io/Tv-parents/app/KidLauncher.apk';
 const APK_SIG = '1XhiFhv1g8aHmn6kLA1wrWQdU1i3J1FMdgV2gUJ1os4';
@@ -1235,6 +1340,18 @@ function provisionSheet() {
   });
 }
 /** בטאבלט המנוהל עצמו (אחרי קוד הורים): הגדרות מערכת לזמן קצר ושחרור */
+/** בטאבלט של הילד (אחרי קוד הורים): להדליק פעם אחת צפייה גם מחוץ לאפליקציה */
+function screenAccessSection() {
+  if (!S.boot || !S.boot.fromKid || typeof A.screenAccess !== 'function') return '';
+  let st = {};
+  try { st = JSON.parse(A.screenAccess()); } catch (e) {}
+  if (!st.supported) return '';
+  return `<div class="section-title">👀 צפייה גם מחוץ לאפליקציה</div><div class="card tight">
+    <div class="li click" id="sacc"><div style="font-size:26px">${st.on ? '✅' : '👀'}</div><div class="grow">
+      <div class="t">${st.on ? 'פועל: רואים בצפייה גם אפליקציות אחרות' : 'להדליק פעם אחת בהגדרות'}</div>
+      <div class="s" style="line-height:1.5">${st.on ? 'נשאר דלוק גם אחרי הפעלה מחדש. אפשר לכבות באותו מקום.' : 'נפתחות הגדרות הנגישות: בוחרים "צפייה של ההורים" ומדליקים. אם המתג אפור: הגדרות ← אפליקציות ← הטלוויזיה שלי ← ⋮ ← "לאפשר הגדרות מוגבלות", ואז שוב.'}</div></div><span class="muted">›</span></div>
+  </div>`;
+}
 function managedSection() {
   let os = null;
   try { os = JSON.parse(A.kidOs()); } catch (e) {}
@@ -1251,6 +1368,7 @@ function managedSection() {
 function wireManaged() {
   if (S.boot && S.boot.isOwner) $$('#exit').forEach((e) => e.remove());
   $$('[data-sys]').forEach((b) => b.onclick = () => A.openSystemSettings(b.dataset.sys));
+  $$('#sacc').forEach((b) => b.onclick = () => A.openScreenAccess());
   if ($('#release')) $('#release').onclick = async () => {
     if (await confirmBox('לשחרר את הטאבלט?', 'הטאבלט יחזור להיות רגיל: גוגל, חנות והגדרות יחזרו, והילד יוכל לצאת מהאפליקציה. אפשר להפוך אותו שוב למנוהל רק אחרי איפוס.', 'שחרור', true)) A.releaseDevice();
   };
@@ -2311,7 +2429,7 @@ VIEWS.family = () => {
       <div class="li click" id="sec"><div class="grow"><div class="t">🛡️ "בקש קוד לפני ביטול הצמדה"</div><div class="s">מומלץ להפעיל בהגדרות הטלפון: אבטחה ← הצמדת אפליקציה</div></div><span class="muted">›</span></div>
       ${boot.isOwner ? '<div class="li click" id="apps"><div class="grow"><div class="t">📲 אפליקציות מותרות</div><div class="s">מצב Device Owner</div></div><span class="muted">›</span></div>' : ''}
     </div>`}
-    ${managedSection()}
+    ${managedSection()}${screenAccessSection()}
     ${updateSection()}
     ${boot.fromKid ? '<button class="btn" id="kid">↩ חזרה לילד</button><button class="btn secondary" id="exit">🚪 יציאה ממצב ילד</button>' : ''}
     <div class="section-title">🔐 קוד שחזור</div>
